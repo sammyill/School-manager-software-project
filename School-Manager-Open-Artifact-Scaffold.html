@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="School Manager interactive prototype. Test school access, registration, and attendance with a local simulated API.">
+<title>School Manager · Open Artifact</title>
+<style>
+:root {
+  font:16px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
+  color:#152740;
+  background:#f2f5fa;
+  --navy:#162941;
+  --muted:#536581;
+  --line:#dce4ef;
+  --blue:#264cb8;
+  --blue-dark:#203f99;
+  --soft-blue:#eaf0ff;
+  --white:#fff;
+}
+* {box-sizing:border-box}
+body {margin:0; min-width:280px}
+button, select, input {font:inherit}
+button, select {cursor:pointer}
+button:disabled {cursor:wait; opacity:.62}
+button {color:inherit}
+[hidden] {display:none!important}
+:focus-visible {outline:3px solid #4b70e6; outline-offset:3px}
+.topbar {
+  height:72px; display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding:0 34px; color:white; background:var(--navy);
+}
+.brand, .top-actions, .identity, .organization {display:flex; align-items:center}
+.brand {gap:12px; font-size:1.1rem; letter-spacing:-.02em; font-weight:720}
+.logo {display:grid; grid-template-columns:repeat(2,7px); gap:3px; padding:9px; border-radius:9px; background:#e3ebff}
+.logo i {height:7px; background:#3156c6; border-radius:1.5px}
+.logo i:last-child {background:#8a9ee4}
+.top-actions {gap:23px}
+.identity {gap:10px; border-left:1px solid #43546a; padding-left:20px}
+.identity label {display:grid; gap:1px; font-weight:600}
+.identity label span {color:#b9c8dc; font-size:.76rem}
+.identity select {border:0; background:#162941; padding:0 3px 0 0; font-size:.88rem; color:white; max-width:260px}
+.avatar {width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-size:.71rem; font-weight:750; color:#e5edff; background:#405983}
+.quiet {border:1px solid var(--line); background:white; border-radius:8px; padding:8px 12px; font-weight:650; font-size:.875rem; white-space:nowrap}
+.quiet:hover, .icon-button:hover {border-color:#b2c3e4; background:var(--soft-blue)}
+.inbox-link {background:transparent; border-color:#43546a; color:white}
+.inbox-link:hover {background:#2c415d; border-color:#9badc7}
+.inbox-count {display:inline-grid; place-items:center; min-width:18px; border-radius:20px; margin-left:3px; padding:0 4px; background:#dfe8ff; color:#213d90; font-size:.76rem}
+.layout {min-height:calc(100vh - 72px); display:grid; grid-template-columns:238px minmax(0,1fr)}
+.sidebar {padding:31px 17px 19px; background:#fff; border-right:1px solid var(--line); display:flex; flex-direction:column}
+.organization {gap:11px; padding:0 8px; margin:0 0 39px}
+.organization strong, .organization small {display:block}
+.organization small {color:var(--muted); font-size:.81rem}
+.org-logo {display:grid; place-items:center; width:40px; height:40px; border-radius:11px; background:#e1e9fc; color:#24459c; font-weight:750; font-size:.81rem}
+.nav-label {padding:0 10px; margin-bottom:9px; color:var(--muted); font-weight:700; font-size:.76rem; letter-spacing:.08em; text-transform:uppercase}
+nav {display:grid; gap:4px}
+nav button, .sidebar-footer button {display:flex; align-items:center; gap:11px; width:100%; text-align:left; border:0; border-radius:8px; padding:11px 10px; background:transparent; font-weight:650; font-size:.91rem}
+nav button:hover, .sidebar-footer button:hover {background:#f2f5fa}
+nav button[aria-current] {background:#e8efff; color:#20449f}
+.nav-icon, .clock-icon {width:15px; height:15px; display:inline-block; position:relative; flex:0 0 auto; border:1.5px solid currentColor}
+.calendar-icon {border-radius:4px}
+.calendar-icon::before {content:""; position:absolute; inset:3px 0 auto; border-top:1.5px solid currentColor}
+.compass-icon, .clock-icon {border-radius:50%}
+.compass-icon::before {content:""; position:absolute; left:4px; top:3px; height:6px; width:3px; background:currentColor; transform:rotate(38deg); border-radius:1px}
+.clock-icon::before {content:""; position:absolute; left:6px; top:2px; height:5px; width:3px; border-left:1px solid; border-bottom:1px solid}
+.sidebar-footer {margin-top:auto; padding:17px 1px 0; border-top:1px solid var(--line); color:var(--muted); font-size:.82rem}
+.sidebar-footer button {justify-content:space-between; color:var(--navy); padding-left:9px}
+.demo-dot {display:inline-block; width:7px; height:7px; margin:0 7px 1px 9px; background:#278460; border-radius:50%}
+main {width:100%; max-width:1390px; margin:0 auto; padding:38px clamp(24px,4vw,62px) 60px}
+.page-heading, .agenda-heading {display:flex; align-items:center; justify-content:space-between; gap:14px}
+.page-heading {margin:0 0 27px; align-items:end}
+h1,h2,h3,p {margin:0}
+h1 {font-weight:760; letter-spacing:-.045em; font-size:clamp(2rem,4vw,2.82rem); line-height:1.09}
+.page-heading p {color:var(--muted); margin-top:8px}
+.timezone {display:flex; gap:7px; align-items:center; color:var(--muted); font-size:.88rem; white-space:nowrap; margin-bottom:1px}
+.calendar {background:white; border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 5px 16px #233b6110}
+.calendar-toolbar {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid var(--line)}
+.week-controls {display:flex; align-items:center; gap:5px}
+.icon-button {display:grid; place-items:center; height:36px; width:36px; padding:0 0 3px; border:1px solid var(--line); background:white; border-radius:8px; font-size:1.38rem; line-height:1}
+.calendar-toolbar h2 {font-size:1.08rem; font-weight:740; white-space:nowrap}
+.week-all {justify-self:end}
+.week-all[aria-pressed=true] {color:var(--blue-dark); background:var(--soft-blue); border-color:#d8e3ff}
+.week-strip {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; padding:13px 14px}
+.day {min-height:91px; border:1px solid transparent; border-radius:9px; display:grid; justify-items:center; align-content:center; gap:3px; padding:6px 1px; background:#f5f7fb; color:var(--navy)}
+.day:hover {border-color:#b6c6ee}
+.day[aria-pressed=true] {background:#e7efff; border-color:#8da7ea}
+.day span {font-size:.81rem; font-weight:650; color:var(--muted)}
+.day strong {font-size:1.38rem; line-height:1.2; letter-spacing:-.025em}
+.day .event-dot {width:6px; height:6px; border-radius:50%; background:#5073cc; margin-top:3px}
+.day .event-dot.empty {visibility:hidden}
+.agenda-heading {margin:29px 0 14px}
+.agenda-heading > div:first-child, .filters {display:flex; align-items:center; gap:8px}
+.agenda-heading h2 {font-size:1.29rem; letter-spacing:-.02em}
+.count {background:#e2eaf7; color:#415470; border-radius:24px; padding:1px 9px; text-align:center; font-size:.81rem; font-weight:700}
+.filters select, .entry-field {min-height:37px; border:1px solid var(--line); border-radius:8px; background:white; color:var(--navy); padding:6px 9px; font-size:.875rem}
+.day-group {display:grid; grid-template-columns:115px minmax(0,1fr); gap:14px; margin-bottom:12px}
+.day-label {padding:12px 0; display:flex; gap:8px; align-items:baseline}
+.day-label strong {font-size:1.41rem; font-weight:740; letter-spacing:-.05em}
+.day-label span {color:var(--muted); font-size:.84rem; font-weight:650}
+.day-events {display:grid; gap:8px}
+.event-card {text-align:left; width:100%; display:grid; grid-template-columns:105px 3px minmax(0,1fr) auto; align-items:center; gap:14px; background:white; border:1px solid var(--line); border-radius:12px; min-height:79px; padding:12px 15px; box-shadow:0 2px 5px #233b6106}
+.event-card:hover {border-color:#93aae4; box-shadow:0 2px 8px #233b6114}
+.time {font-size:.82rem; color:var(--muted); font-weight:620; font-variant-numeric:tabular-nums}
+.event-card i {height:34px; width:3px; border-radius:4px; background:#5671d5}
+.event-card.workshop i {background:#218363}
+.event-card.conference i {background:#aa5d16}
+.event-title {display:block; font-size:1rem; font-weight:720; letter-spacing:-.014em}
+.event-meta {display:block; margin-top:4px; color:var(--muted); font-size:.84rem}
+.event-labels {display:flex; gap:6px; align-items:center; justify-content:end; flex-wrap:wrap}
+.badge {background:#e9effc; color:#24428d; display:inline-flex; align-items:center; font-size:.76rem; font-weight:680; border-radius:30px; padding:3px 8px; white-space:nowrap}
+.badge.workshop, .badge.open, .badge.confirmed, .badge.approved {color:#1d6550; background:#e5f4ed}
+.badge.conference, .badge.pending {color:#884312; background:#faeddb}
+.badge.closed, .badge.neutral, .badge.rejected {color:#455672; background:#edf0f6}
+.more {font-size:1.3rem; color:#4d6288; margin-left:2px}
+.empty-state {padding:26px; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:12px}
+dialog {color:var(--navy); padding:0; background:#fff; width:min(740px,calc(100% - 28px)); max-height:calc(100% - 36px); border:1px solid var(--line); border-radius:16px; box-shadow:0 22px 90px #172a4450; overflow:auto}
+dialog::backdrop {background:#15274091}
+.panel-top {display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; padding:18px 22px; border-bottom:1px solid var(--line); background:white; z-index:1}
+.panel-top h2 {font-size:1.3rem; letter-spacing:-.025em}
+.panel-top button {flex:0 0 36px}
+.panel-body {padding:20px 22px 24px}
+.detail-intro {display:grid; gap:8px}
+.detail-intro p, .section-copy, .small {color:var(--muted); font-size:.9rem}
+.detail-intro .event-labels {justify-content:start}
+.detail-section {margin-top:20px; padding-top:17px; border-top:1px solid var(--line)}
+.detail-section h3 {font-size:1.05rem}
+.section-copy {margin:6px 0 11px}
+.flex-row {display:flex; gap:7px; align-items:center; flex-wrap:wrap}
+.primary {background:var(--blue); color:white; border:1px solid var(--blue); border-radius:8px; padding:8px 12px; font-size:.875rem; font-weight:680}
+.primary:hover {background:var(--blue-dark)}
+.stats {display:flex; gap:8px; margin:18px 0 4px}
+.stat {flex:1; display:grid; gap:3px; padding:10px; background:#f1f5fc; border-radius:8px; color:var(--muted); font-size:.81rem}
+.stat strong {color:var(--navy); font-size:1.31rem}
+.roster {display:grid; gap:8px; margin:12px 0}
+.roster-row {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px; border:1px solid var(--line); border-radius:8px}
+.roster-row strong {font-size:.92rem}
+.record {color:var(--muted); font-size:.83rem; margin-top:5px}
+.record ul {margin:4px 0; padding-left:17px}
+.stack {display:grid; gap:10px}
+.lab-help {margin:8px 0 14px; padding-left:24px}
+.lab-help li {margin:4px 0}
+.lab-table {width:100%; border-collapse:collapse; font-size:.82rem; margin-top:10px; text-align:left}
+.lab-table td, .lab-table th {border-bottom:1px solid var(--line); padding:6px; overflow-wrap:anywhere}
+.lab-table code {font-size:.78rem}
+.toast {position:fixed; z-index:3; bottom:18px; right:18px; max-width:calc(100vw - 36px); background:var(--navy); color:white; padding:12px 16px; border-radius:8px; box-shadow:0 4px 20px #172a4440}
+.feedback {padding:9px 11px; margin-bottom:13px; background:#e5f4ed; color:#175b47; border-radius:8px}
+.feedback.error {background:#f9ecea; color:#8a2920}
+@media (max-width:1050px) {
+  .layout {grid-template-columns:199px minmax(0,1fr)}
+  .day-group {grid-template-columns:90px minmax(0,1fr); gap:9px}
+  .event-card {grid-template-columns:85px 3px minmax(0,1fr) auto; gap:10px}
+}
+@media (max-width:820px) {
+  .topbar {padding:0 18px}
+  .layout {grid-template-columns:minmax(0,1fr)}
+  .sidebar {padding:9px 18px; border-right:0; border-bottom:1px solid var(--line); flex-direction:row; align-items:center; gap:8px; justify-content:space-between}
+  .organization, .nav-label, .sidebar-footer .demo-dot, .sidebar-footer > span {display:none}
+  nav {display:flex; flex-wrap:wrap}
+  .sidebar-footer {padding:0; border:0; margin:0}
+  main {padding-top:26px}
+}
+@media (max-width:570px) {
+  .topbar {height:auto; min-height:67px; padding:10px 12px; flex-wrap:wrap; gap:7px}
+  .brand {font-size:.96rem; gap:7px}
+  .logo {padding:6px}
+  .top-actions {gap:6px}
+  .identity {gap:0; padding-left:6px}
+  .identity select {max-width:115px; font-size:.82rem}
+  .identity .avatar, .timezone {display:none}
+  .sidebar {padding:6px 10px}
+  nav {gap:2px}
+  nav button, .sidebar-footer button {gap:5px; width:auto; padding:8px 6px; font-size:.78rem}
+  .nav-icon {display:none}
+  main {padding:22px 12px 35px}
+  .page-heading {margin-bottom:18px}
+  .page-heading p {font-size:.9rem}
+  .calendar-toolbar {padding:10px; gap:7px; grid-template-columns:1fr auto}
+  .week-controls {grid-row:2}
+  .calendar-toolbar h2 {grid-row:1; grid-column:1 / -1}
+  .week-strip {padding:7px; gap:4px}
+  .day {min-height:63px}
+  .day span {font-size:.73rem}
+  .day strong {font-size:1.08rem}
+  .agenda-heading {margin:19px 0 10px; flex-wrap:wrap}
+  .day-group {display:block; margin-bottom:9px}
+  .day-label {padding:4px 0 6px}
+  .day-label strong {font-size:1.1rem}
+  .event-card {grid-template-columns:3px minmax(0,1fr) auto; gap:4px 10px; min-height:0; padding:10px}
+  .event-card i {grid-row:1 / 3; grid-column:1}
+  .event-card .time {grid-column:2 / -1}
+  .event-card .event-labels {gap:3px}
+  .event-labels .more {display:none}
+  .event-card .badge {font-size:.69rem; padding:3px 5px}
+  .event-card .event-title {font-size:.91rem}
+  .event-card .event-meta {font-size:.78rem}
+  .panel-top, .panel-body {padding:13px}
+  .roster-row {align-items:start}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>School Manager</span></div>
+  <div class="top-actions">
+    <button class="quiet inbox-link" type="button" data-action="inbox">Inbox <span id="inbox-count" class="inbox-count" hidden></span></button>
+    <div class="identity">
+      <span id="initials" class="avatar" aria-hidden="true">MC</span>
+      <label><span>Demo identity</span><select id="person" aria-label="Demo identity"></select></label>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Workspace">
+    <div class="organization"><span class="org-logo" aria-hidden="true">IM</span><div><strong>ITS Marche</strong><small>Organization</small></div></div>
+    <div class="nav-label">Calendars</div>
+    <nav id="calendars" aria-label="Calendars">
+      <button type="button" data-view="my"><span class="nav-icon calendar-icon" aria-hidden="true"></span>My Calendar</button>
+      <button type="button" data-view="explore" aria-current="page"><span class="nav-icon compass-icon" aria-hidden="true"></span>Explore Calendar</button>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="demo-dot" aria-hidden="true"></span><span>Local prototype</span>
+      <button type="button" data-action="lab">Open Artifact tools <span aria-hidden="true">↗</span></button>
+    </div>
+  </aside>
+  <main id="main">
+    <div class="page-heading"><div><h1 id="page-title">Explore Calendar</h1><p id="page-copy">Browse public events and events available to your account.</p></div><div class="timezone"><span class="clock-icon" aria-hidden="true"></span>Europe/Rome</div></div>
+    <div class="calendar">
+      <div class="calendar-toolbar">
+        <div class="week-controls">
+          <button type="button" class="icon-button" data-action="previous" aria-label="Previous week">‹</button>
+          <button type="button" class="icon-button" data-action="next" aria-label="Next week">›</button>
+          <button type="button" class="quiet demo-week" data-action="demo-week">Demo week</button>
+        </div>
+        <h2 id="week-heading"></h2>
+        <button type="button" class="quiet week-all" data-action="all-days" aria-pressed="true">Full week</button>
+      </div>
+      <div class="week-strip" id="week-strip" aria-label="Filter by day"></div>
+    </div>
+    <div class="agenda-heading">
+      <div><h2>Agenda</h2><span id="event-count" class="count"></span></div>
+      <div class="filters">
+        <select id="owner" aria-label="Filter by owner"></select>
+        <select id="type" aria-label="Filter by event type"></select>
+      </div>
+    </div>
+    <div id="agenda" aria-live="polite"></div>
+  </main>
+</div>
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="panel-top"><h2 id="panel-title" tabindex="-1"></h2><button type="button" class="icon-button" data-action="close-panel" aria-label="Close dialog">×</button></div>
+  <div id="panel-body" class="panel-body"></div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+'use strict';
+// Domain, relational seed data, and storage adapter
+const DEMO_DATE = '2026-11-30';
+const TIME_ZONE = 'Europe/Rome';
+const STORAGE_KEY = 'school-manager.open-artifact.v1';
+const LOCAL_TIME = new Intl.DateTimeFormat('sv-SE',{timeZone:TIME_ZONE,dateStyle:'short',timeStyle:'medium'});
+const SCHOOLS = [
+  {id:'ancona', name:'Digital Lab Ancona', short:'Ancona'},
+  {id:'pesaro', name:'Design Lab Pesaro', short:'Pesaro'}
+];
+const PEOPLE = [
+  {id:'mara', name:'Mara Conti', label:'Student · Ancona'},
+  {id:'luca', name:'Luca Rossi', label:'Teacher · Ancona / Student · Pesaro'},
+  {id:'elena', name:'Elena Bianchi', label:'Teacher · Pesaro'},
+  {id:'admin', name:'Alex Serra', label:'System administrator'},
+  {id:'guest', name:'Public visitor', label:'Anonymous access'}
+];
+const EVENT_TYPES = {lecture:'Lecture', workshop:'Workshop', conference:'Conference'};
+const BRANCHES = [
+  {id:'development', title:'Software Development', school:'ancona', access:'CLOSED'},
+  {id:'ux', parent:'development', title:'Interaction Design', school:'ancona', access:'INHERIT'},
+  {id:'studio', title:'Design & Prototyping', school:'pesaro', access:'CLOSED'},
+  {id:'community', title:'Community Programme', school:null, access:'OPEN'}
+];
+
+function addDays(date, days) {
+  const result = new Date(date + 'T12:00:00Z');
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0,10);
+}
+function weekStart(date) {
+  const day = new Date(date + 'T12:00:00Z').getUTCDay();
+  return addDays(date, -((day + 6) % 7));
+}
+function createSeed() {
+  // Each scheduled event is its own leaf. Foreign keys link registration and attendance.
+  const leaf = (id, parent, school, type, title, day, start, end, room, details, options = {}) => ({
+    id, parent, school, type, title, date:addDays(DEMO_DATE, day), start, end, room, details,
+    access:'INHERIT', enrollment:['self','manager'], required:true, mode:'presence',
+    recorder:'staff', validation:'automatic', audience:[], organizers:[], ...options
+  });
+  return {
+    version:1,
+    schools:structuredClone(SCHOOLS),
+    people:structuredClone(PEOPLE),
+    roles:{teacher:['manage'], student:[]},
+    memberships:[
+      {user:'mara', school:'ancona', role:'student'},
+      {user:'luca', school:'ancona', role:'teacher'},
+      {user:'luca', school:'pesaro', role:'student'},
+      {user:'elena', school:'pesaro', role:'teacher'}
+    ],
+    branches:structuredClone(BRANCHES),
+    events:[
+      leaf('lab','ux','ancona','lecture','Interaction design lab',0,'09:00','11:00','Room B2',
+        'Practice translating user flows into interactive wireframes.',{audience:['mara'], organizers:['luca']}),
+      leaf('open-studio','studio','pesaro','workshop','Open prototyping studio',0,'14:30','16:00','Prototype Lab',
+        'Bring a work in progress and try rapid prototyping with peers.',{access:'OPEN',enrollment:['approval','manager'],recorder:'both',mode:'interval',validation:'supervisor',organizers:['elena']}),
+      leaf('web','development','ancona','lecture','Web accessibility essentials',1,'10:00','12:00','Room A1',
+        'Explore keyboard interaction, semantic HTML, and accessible forms.',{audience:['mara'],organizers:['luca'],recorder:'both'}),
+      leaf('critique','studio','pesaro','lecture','Portfolio critique',2,'09:00','10:30','Studio 4',
+        'Practice giving and receiving structured feedback.',{audience:['luca'],organizers:['elena']}),
+      leaf('conference','community',null,'conference','Design for everyone',3,'10:00','12:30','Main Auditorium',
+        'A public conference on designing digital services for a wider range of people.',{required:false,enrollment:[],mode:'interval',organizers:['luca']}),
+      leaf('career','community',null,'workshop','Careers in creative technology',4,'15:00','16:30','Room C3',
+        'Meet local practitioners and discuss roles across design and development.',{required:false,recorder:'both'})
+    ],
+    registrations:[
+      {event:'web', user:'mara', status:'approved'},
+      {event:'critique', user:'luca', status:'approved'}
+    ],
+    attendance:[], visitors:[], notifications:[],
+    nextId:1, minutesByEvent:{}
+  };
+}
+
+class DemoStore {
+  constructor(storage = null) {
+    this.storage = storage;
+    this.state = createSeed();
+    try {
+      const existing = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null');
+      if (existing?.version === this.state.version) this.state = existing;
+    } catch { this.storage = null; }
+  }
+  commit(state) {
+    try { this.storage?.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch { this.storage = null; }
+    this.state = state;
+  }
+  reset() { this.commit(createSeed()); }
+}
+
+class ApiError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+function requireRule(condition, status, message) {
+  if (!condition) throw new ApiError(status, message);
+}
+
+class SchoolManagerApi {
+  constructor(store) { this.store = store; this.queue = Promise.resolve(); }
+  handle(request) {
+    // Serialize requests in this instance. A failed write never commits its draft.
+    const result = this.queue.then(() => this.respond(request));
+    this.queue = result.catch(() => {});
+    return result;
+  }
+  async respond(request) {
+    try {
+      const url = new URL(request.url);
+      const actor = this.store.state.people.find(person => person.id === request.headers.get('X-Demo-User'));
+      requireRule(actor, 401, 'Choose a demo identity.');
+      const write = request.method === 'POST';
+      const db = write ? structuredClone(this.store.state) : this.store.state;
+      const input = write ? await request.json().catch(() => {
+        throw new ApiError(400, 'Enter valid request data.');
+      }) : {};
+      requireRule(input && typeof input === 'object' && !Array.isArray(input), 400, 'Enter valid request data.');
+      const {data, status = 200} = this.route(db, actor, request.method, url, input);
+      if (write) this.store.commit(db);
+      return Response.json(data, {status});
+    } catch (error) {
+      if (!(error instanceof ApiError)) console.error(error);
+      return Response.json({message:error instanceof ApiError ? error.message : 'The simulation encountered an unexpected error.'}, {status:error.status ?? 500});
+    }
+  }
+  route(db, actor, method, url, input) {
+    const path = url.pathname;
+    if (method === 'GET' && path === '/api/schools') return {data:db.schools};
+    if (method === 'GET' && path === '/api/inbox') {
+      return {data: db.notifications.filter(note => note.user === actor.id)
+        .map(note => {
+          const event = db.events.find(item => item.id === note.event);
+          return {id:note.id, message:note.message, event:this.visible(db, actor, event) ? event.id : null,
+            title:this.visible(db, actor, event) ? event.title : null};
+        }).reverse()};
+    }
+    if (method === 'GET' && path === '/api/calendar') {
+      const {searchParams:params} = url;
+      requireRule(['my','explore'].includes(params.get('view')),400,'Choose a calendar view.');
+      const isMine = params.get('view') === 'my';
+      const events = db.events.filter(event => this.visible(db,actor,event) &&
+        (!isMine || this.registration(db,event,actor.id)?.status === 'approved' || event.organizers.includes(actor.id)) &&
+        (!params.get('owner') || (event.school ?? 'organization') === params.get('owner')) &&
+        (!params.get('type') || event.type === params.get('type')) &&
+        (!params.get('from') || event.date >= params.get('from')) &&
+        (!params.get('to') || event.date <= params.get('to')));
+      return {data:events.map(event => this.project(db,actor,event))
+        .sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start))};
+    }
+    const match = /^\/api\/events\/([a-z-]+)(?:\/(registration|attendance|review-registration|review-attendance))?$/.exec(path);
+    requireRule(match,404,'This route does not exist.');
+    const [,id,action] = match;
+    const event = db.events.find(item => item.id === id);
+    requireRule(event && this.visible(db,actor,event),404,'This event is unavailable for this identity.');
+    if (method === 'GET' && !action) return {data:this.project(db,actor,event,true)};
+    requireRule(method === 'POST' && action,404,'This route does not exist.');
+    if (action === 'registration') return this.enroll(db,actor,event,input);
+    if (action === 'review-registration') return this.reviewRegistration(db,actor,event,input);
+    if (action === 'attendance') return this.attend(db,actor,event,input);
+    return this.reviewAttendance(db,actor,event,input);
+  }
+  access(db, event) {
+    let node = event;
+    while (node) {
+      if (node.access !== 'INHERIT') return node.access;
+      node = db.branches.find(branch => branch.id === node.parent);
+    }
+    return 'CLOSED'; // Prototype default for roots without an explicit policy.
+  }
+  manages(db, actor, event) {
+    if (actor.id === 'admin' || event.organizers.includes(actor.id)) return true;
+    const membership = db.memberships.find(item => item.school === event.school && item.user === actor.id);
+    return Boolean(db.roles[membership?.role]?.includes('manage'));
+  }
+  registration(db, event, user) {
+    return db.registrations.find(row => row.event === event.id && row.user === user);
+  }
+  visible(db, actor, event) {
+    return this.access(db,event) === 'OPEN' || this.manages(db,actor,event) ||
+      event.audience.includes(actor.id) || this.registration(db,event,actor.id)?.status === 'approved';
+  }
+  eligible(db, event, user) {
+    return this.registration(db,event,user)?.status === 'approved' ||
+      (!event.required && (this.access(db,event) === 'OPEN' || event.audience.includes(user)));
+  }
+  scopePeople(db, event) {
+    return db.people.filter(person => person.id !== 'guest' && (event.school === null ||
+      db.memberships.some(item => item.user === person.id && item.school === event.school) ||
+      event.audience.includes(person.id) || this.registration(db,event,person.id)));
+  }
+  project(db, actor, event, detail = false) {
+    const manager = this.manages(db,actor,event);
+    const registration = this.registration(db,event,actor.id)?.status ?? null;
+    const result = {
+      id:event.id, type:event.type, title:event.title, date:event.date, start:event.start, end:event.end,
+      room:event.room, school:event.school, owner:db.schools.find(school => school.id === event.school)?.name ?? 'ITS Marche',
+      access:this.access(db,event), manager, registration, directOrganizer:event.organizers.includes(actor.id)
+    };
+    if (!detail) return result;
+    const registrations = db.registrations.filter(row => row.event === event.id);
+    const attendance = db.attendance.filter(row => row.event === event.id);
+    const roster = manager ? [...this.scopePeople(db,event), ...db.visitors.filter(visitor => visitor.event === event.id)]
+      .map(person => ({...person, registration:this.registration(db,event,person.id)?.status ?? null,
+        attendance:attendance.find(row => row.user === person.id) ?? null, eligible:this.eligible(db,event,person.id)})) : [];
+    return {...result, details:event.details, inherited:event.access === 'INHERIT',
+      branch:db.branches.find(branch => branch.id === event.parent)?.title,
+      required:event.required, mode:event.mode, recorder:event.recorder, validation:event.validation, enrollment:event.enrollment,
+      isEligible:this.eligible(db,event,actor.id), ownAttendance:attendance.find(row => row.user === actor.id) ?? null,
+      roster,
+      counts:manager ? {expected:registrations.filter(row => row.status === 'approved').length,
+        actual:attendance.filter(row => row.status === 'confirmed').length,
+        pending:attendance.filter(row => row.status === 'pending').length} : null
+    };
+  }
+  notify(db, user, event, message) {
+    db.notifications.push({id:db.nextId++,user,event:event.id,message});
+  }
+  enroll(db, actor, event, {kind, user = actor.id}) {
+    requireRule(actor.id !== 'guest',401,'Signed-in demo accounts can enroll.');
+    requireRule(event.enrollment.includes(kind),403,'This enrollment method is unavailable.');
+    const managerEnrollment = kind === 'manager';
+    requireRule(managerEnrollment ? this.manages(db,actor,event) : actor.id === user,403,'You cannot enroll this participant.');
+    requireRule(this.scopePeople(db,event).some(person => person.id === user) || (!managerEnrollment && actor.id === user && this.access(db,event) === 'OPEN'),404,'Participant is outside this event roster.');
+    const existing = this.registration(db,event,user);
+    requireRule(!existing || existing.status === 'rejected' || (managerEnrollment && existing.status === 'pending'),409,'A registration or request already exists.');
+    const status = kind === 'approval' ? 'pending' : 'approved';
+    if (existing) existing.status = status;
+    else db.registrations.push({event:event.id,user,status});
+    if (status === 'pending') db.people.filter(person => this.manages(db,person,event))
+      .forEach(person => this.notify(db,person.id,event,'A registration request needs review.'));
+    else this.notify(db,user,event,'Your registration was confirmed.');
+    return {data:{status},status:201};
+  }
+  reviewRegistration(db, actor, event, {user, decision}) {
+    requireRule(this.manages(db,actor,event),403,'Only an event manager can review registration.');
+    requireRule(['approved','rejected'].includes(decision),400,'Choose approve or reject.');
+    const row = this.registration(db,event,user);
+    requireRule(row?.status === 'pending',409,'This participant has no pending registration.');
+    row.status = decision;
+    this.notify(db,user,event,decision === 'approved' ? 'Your registration was approved.' : 'Your registration request was declined.');
+    return {data:{status:decision}};
+  }
+  attend(db, actor, event, {user = actor.id, operation, external, channel = 'self'}) {
+    const staff = channel === 'staff';
+    requireRule(actor.id !== 'guest',401,'Sign in to record your attendance.');
+    requireRule(staff ? this.manages(db,actor,event) && event.recorder !== 'self' :
+      channel === 'self' && event.recorder !== 'staff' && user === actor.id && !external,403,'This attendance action is unavailable.');
+    if (external !== undefined) {
+      requireRule(staff && !event.required && this.access(db,event) === 'OPEN',409,'External walk-ins are unavailable for this event.');
+      requireRule(typeof external === 'string' && external.trim().length >= 2 && external.trim().length <= 80,400,'Enter a name between 2 and 80 characters.');
+      user = 'visitor-' + db.nextId++;
+      db.visitors.push({id:user,event:event.id,name:external.trim(),label:'External visitor'});
+    }
+    const known = db.people.some(person => person.id === user && person.id !== 'guest') ||
+      db.visitors.some(visitor => visitor.event === event.id && visitor.id === user);
+    requireRule(known,404,'This attendee does not exist.');
+    requireRule(this.eligible(db,event,user),409,event.required ? 'An approved registration is required before attendance.' : 'This person is outside the event audience.');
+    requireRule((event.mode === 'presence' ? ['present'] : ['entry','exit']).includes(operation),400,'Choose an action supported by this event.');
+    let record = db.attendance.find(row => row.event === event.id && row.user === user);
+    const active = record?.intervals.at(-1);
+    if (operation === 'present') requireRule(!record?.presentAt,409,'Presence has already been recorded.');
+    if (operation === 'entry') requireRule(!active || active.out,409,'This person is already checked in.');
+    if (operation === 'exit') requireRule(active && !active.out,409,'Record entry before recording exit.');
+    if (!record) {
+      record = {event:event.id,user,presentAt:null,intervals:[],history:[],status:null};
+      db.attendance.push(record);
+    }
+    const timestamp = this.tick(db,event);
+    if (operation === 'present') record.presentAt = timestamp;
+    if (operation === 'entry') record.intervals.push({in:timestamp,out:null});
+    if (operation === 'exit') active.out = timestamp;
+    record.history.push({actor:actor.id, operation, timestamp});
+    record.status = event.validation === 'supervisor' ? 'pending' : 'confirmed';
+    return {data:{record}};
+  }
+  tick(db,event) {
+    // Seeded Europe/Rome events use unambiguous daytime local times.
+    const wallTime = Date.parse(event.date + 'T' + event.start + ':00Z');
+    const observedWallTime = Date.parse(LOCAL_TIME.format(wallTime).replace(' ','T') + 'Z');
+    const minutes = db.minutesByEvent[event.id] ?? 0;
+    db.minutesByEvent[event.id] = minutes + 1;
+    return new Date(wallTime - (observedWallTime - wallTime) + minutes * 60000).toISOString();
+  }
+  reviewAttendance(db, actor, event, {user}) {
+    requireRule(this.manages(db,actor,event),403,'Only an event manager can confirm attendance.');
+    const record = db.attendance.find(row => row.event === event.id && row.user === user);
+    requireRule(record?.status === 'pending',409,'There is no pending attendance to confirm.');
+    record.status = 'confirmed';
+    const timestamp = this.tick(db,event);
+    record.history.push({actor:actor.id, operation:'confirmed', timestamp});
+    return {data:{record}};
+  }
+}
+
+class ApiClient {
+  constructor(server) { this.server = server; this.log = []; }
+  async request(user, method, path, body) {
+    const headers = {'X-Demo-User':user};
+    if (body) headers['Content-Type'] = 'application/json';
+    const response = await this.server.handle(new Request('https://school-manager.invalid' + path, {
+      method,headers,body:body ? JSON.stringify(body) : undefined
+    }));
+    const data = await response.json();
+    this.log.unshift({user,method,path,status:response.status,message:data.message ?? ''});
+    this.log = this.log.slice(0,40);
+    if (!response.ok) throw new ApiError(response.status,data.message);
+    return data;
+  }
+}
+
+// Acceptance scenarios use the same API as the interface, with a fresh in-memory store per run.
+async function runScenarios() {
+  const results = [];
+  const scenario = async (name, test) => {
+    const client = new ApiClient(new SchoolManagerApi(new DemoStore()));
+    const get = (user, path) => client.request(user,'GET','/api/' + path);
+    const post = (user, path, body) => client.request(user,'POST','/api/events/' + path,body);
+    const check = (condition, message) => { if (!condition) throw new Error(message); };
+    const expect = async (status, request) => {
+      try { await request(); }
+      catch (error) { check(error.status === status, 'Expected ' + status + ', received ' + error.status); return; }
+      throw new Error('Expected a ' + status + ' response.');
+    };
+    try { await test({get,post,check,expect}); results.push({name}); }
+    catch (error) { results.push({name,error:error.message}); }
+  };
+
+  await scenario('Public discovery, inherited access, and leaf override', async ({get,check,expect}) => {
+    const events = await get('guest','calendar?view=explore');
+    check(events.some(event => event.id === 'conference'), 'The organization conference should be public.');
+    check(events.some(event => event.id === 'open-studio'), 'The open leaf should override the closed parent.');
+    await expect(404,() => get('guest','events/lab'));
+    check((await get('mara','events/lab')).access === 'CLOSED','The nearest explicit ancestor should close the lecture.');
+  });
+  await scenario('School permissions and administrator override', async ({get,post,check,expect}) => {
+    check((await get('luca','events/lab')).manager,'Luca is a teacher in Ancona.');
+    check(!(await get('luca','events/critique')).manager,'Luca is a student in Pesaro.');
+    await expect(403,() => post('luca','critique/attendance',{user:'luca',channel:'staff',operation:'present'}));
+    check((await get('admin','events/critique')).manager,'The administrator manages both schools.');
+  });
+  await scenario('Strict enrollment, duplicate prevention, and separate counts', async ({get,post,check,expect}) => {
+    const record = () => post('luca','lab/attendance',{user:'mara',channel:'staff',operation:'present'});
+    await expect(409,record);
+    check((await get('luca','events/lab')).counts.expected === 0, 'A failed attendance attempt must not enroll anyone.');
+    await post('mara','lab/registration',{kind:'self'});
+    await expect(409,() => post('mara','lab/registration',{kind:'self'}));
+    let lab = await get('luca','events/lab');
+    check(lab.counts.expected === 1 && lab.counts.actual === 0,'Enrollment must leave actual attendance at zero.');
+    await record();
+    await expect(409,record);
+    lab = await get('luca','events/lab');
+    check(lab.counts.expected === 1 && lab.counts.actual === 1,'Attendance should update only the actual count.');
+  });
+  await scenario('Approval workflow and in-app inbox', async ({get,post,check,expect}) => {
+    await post('luca','open-studio/registration',{kind:'approval'});
+    check((await get('elena','inbox')).some(note => note.event === 'open-studio'),'The manager should receive the request.');
+    await expect(409,() => post('luca','open-studio/attendance',{operation:'entry'}));
+    await post('elena','open-studio/review-registration',{user:'luca',decision:'approved'});
+    check((await get('luca','inbox')).some(note => note.message.includes('approved')),'The applicant should receive the decision.');
+    check((await get('mara','inbox')).length === 0,'Another user must not see private inbox items.');
+  });
+  await scenario('Walk-in and two complete attendance intervals', async ({get,post,check,expect}) => {
+    const attendance = (operation, extra) => post('luca','conference/attendance',{channel:'staff',operation,...extra});
+    const {record} = await attendance('entry',{external:'Giulia Ferri'});
+    const user = record.user;
+    await expect(409,() => attendance('entry',{user}));
+    await attendance('exit',{user});
+    await attendance('entry',{user});
+    await attendance('exit',{user});
+    const event = await get('luca','events/conference');
+    const saved = event.roster.find(person => person.id === user).attendance;
+    check(saved.intervals.length === 2 && saved.intervals.every(interval => interval.out > interval.in),'Two ordered intervals should be stored.');
+    check(event.counts.actual === 1 && event.counts.expected === 0,'A visitor should count only toward attendance.');
+  });
+  await scenario('Automatic confirmation and supervisor validation', async ({get,post,check}) => {
+    const web = await post('mara','web/attendance',{operation:'present'});
+    check(web.record.status === 'confirmed','Self-recorded attendance should be confirmed automatically.');
+    await post('luca','open-studio/registration',{kind:'approval'});
+    await post('elena','open-studio/review-registration',{user:'luca',decision:'approved'});
+    const studio = await post('luca','open-studio/attendance',{operation:'entry'});
+    check(studio.record.status === 'pending','Check-in should wait for supervisor approval.');
+    await post('elena','open-studio/review-attendance',{user:'luca'});
+    check((await get('elena','events/open-studio')).counts.actual === 1,'Confirmed attendance should count.');
+  });
+  await scenario('My Calendar and Explore Calendar', async ({get,check}) => {
+    const mine = await get('mara','calendar?view=my');
+    check(mine.map(event => event.id).join(',') === 'web','My Calendar should show Mara’s registered lecture.');
+    const managed = await get('luca','calendar?view=my');
+    check(managed.some(event => event.id === 'lab'),'My Calendar should include directly organized events.');
+    const publicEvents = await get('guest','calendar?view=explore&owner=organization&type=conference');
+    check(publicEvents.map(event => event.id).join(',') === 'conference','Public calendar filters should combine.');
+  });
+  await scenario('Persistence and a reproducible reset', async ({check}) => {
+    const cache = new Map();
+    const storage = {getItem:key => cache.get(key),setItem:(key,value) => cache.set(key,value)};
+    const first = new ApiClient(new SchoolManagerApi(new DemoStore(storage)));
+    await first.request('mara','POST','/api/events/lab/registration',{kind:'self'});
+    const recreated = new DemoStore(storage);
+    let client = new ApiClient(new SchoolManagerApi(recreated));
+    check((await client.request('mara','GET','/api/events/lab')).registration === 'approved','A new store should reload the saved registration.');
+    recreated.reset();
+    client = new ApiClient(new SchoolManagerApi(new DemoStore(storage)));
+    check((await client.request('mara','GET','/api/events/lab')).registration === null,'Reset should restore the original rows.');
+  });
+  return results;
+}
+
+// UI uses the client only for event and attendance data.
+const $ = selector => document.querySelector(selector);
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const dateFmt = (date, options) => new Intl.DateTimeFormat('en-GB',{timeZone:TIME_ZONE,...options}).format(new Date(date + 'T12:00:00Z'));
+const timeFmt = value => new Intl.DateTimeFormat('en-GB',{timeZone:TIME_ZONE,hour:'2-digit',minute:'2-digit'}).format(new Date(value));
+const label = value => value[0].toUpperCase() + value.slice(1);
+const badge = (text, kind = '') => '<span class="badge ' + kind + '">' + escapeHtml(text) + '</span>';
+const option = (id, text) => '<option value="' + escapeHtml(id) + '">' + escapeHtml(text) + '</option>';
+const view = {user:'mara',calendar:'explore',week:weekStart(DEMO_DATE),day:null,panel:null,event:null,feedback:null,results:null};
+let storage;
+try { storage = window.localStorage; } catch { storage = null; }
+const store = new DemoStore(storage);
+const api = new ApiClient(new SchoolManagerApi(store));
+const request = (method,path,body) => api.request(view.user,method,path,body);
+let busy = false;
+let filtersChanged = false;
+let toastTimer = 0;
+
+function weekLabel(start, end) {
+  const day = {day:'numeric'};
+  const monthDay = {...day,month:'short'};
+  return dateFmt(start,start.slice(0,7) === end.slice(0,7) ? day : monthDay) + ' – ' +
+    dateFmt(end,{...monthDay,year:'numeric'});
+}
+function statusTag(status) {
+  const statuses = {approved:'Registered',pending:'Pending review',rejected:'Declined'};
+  return status ? badge(statuses[status],status) : badge('Unregistered','neutral');
+}
+function accessTag(event) { return badge(event.access === 'OPEN' ? 'Public' : 'Restricted',event.access.toLowerCase()); }
+
+async function refreshCalendar() {
+  const end = addDays(view.week,6);
+  const query = new URLSearchParams({view:view.calendar,from:view.week,to:end,owner:$('#owner').value,type:$('#type').value});
+  const events = await request('GET','/api/calendar?' + query);
+  const visible = view.day ? events.filter(event => event.date === view.day) : events;
+  $('#page-title').textContent = view.calendar === 'my' ? 'My Calendar' : 'Explore Calendar';
+  $('#page-copy').textContent = view.calendar === 'my'
+    ? 'Events you’re registered for or directly organize.' : 'Browse public events and events available to your account.';
+  document.querySelectorAll('[data-view]').forEach(button => {
+    if (button.dataset.view === view.calendar) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+  $('[data-action="all-days"]').setAttribute('aria-pressed',String(!view.day));
+  $('#week-heading').textContent = weekLabel(view.week,end);
+  $('#week-strip').innerHTML = Array.from({length:7},(_,offset) => {
+    const day = addDays(view.week,offset);
+    const count = events.filter(event => event.date === day).length;
+    return `<button type="button" class="day" data-day="${day}" aria-label="${dateFmt(day,{weekday:'long',day:'numeric',month:'long'})}, ${count} ${count === 1 ? 'event' : 'events'}" aria-pressed="${day === view.day}"><span>${dateFmt(day,{weekday:'short'})}</span><strong>${Number(day.slice(-2))}</strong><span class="event-dot ${count ? '' : 'empty'}" aria-hidden="true"></span></button>`;
+  }).join('');
+  $('#event-count').textContent = visible.length;
+  const groups = new Map();
+  for (const event of visible) {
+    if (!groups.has(event.date)) groups.set(event.date,[]);
+    groups.get(event.date).push(event);
+  }
+  $('#agenda').innerHTML = groups.size ? [...groups.entries()].map(([date,items]) => `
+    <section class="day-group" aria-label="${dateFmt(date,{weekday:'long',day:'numeric',month:'long'})}">
+      <div class="day-label"><strong>${Number(date.slice(-2))}</strong><span>${dateFmt(date,{weekday:'short'})}</span></div>
+      <div class="day-events">${items.map(event => `<button type="button" class="event-card ${event.type}" data-event="${event.id}">
+        <span class="time">${event.start}–${event.end}</span><i aria-hidden="true"></i>
+        <span><span class="event-title">${escapeHtml(event.title)}</span><span class="event-meta">${escapeHtml(event.owner)} · ${escapeHtml(event.room)}</span></span>
+        <span class="event-labels">${badge(EVENT_TYPES[event.type],event.type)}${accessTag(event)}<span class="more" aria-hidden="true">›</span></span>
+      </button>`).join('')}</div>
+    </section>`).join('') : `<div class="empty-state">${view.user === 'guest' && view.calendar === 'my'
+      ? 'Choose a signed-in demo identity to see its personal calendar.'
+      : 'No events match this period and these filters.'}</div>`;
+}
+async function refreshInbox() {
+  const notes = await request('GET','/api/inbox');
+  const count = $('#inbox-count');
+  count.hidden = !notes.length;
+  count.textContent = notes.length;
+  $('[data-action="inbox"]').hidden = view.user === 'guest';
+  return notes;
+}
+function renderPanel(title, content) {
+  const dialog = $('#panel');
+  $('#panel-title').textContent = title;
+  const info = view.feedback ? `<p class="feedback ${view.feedback.error ? 'error' : ''}" role="status">${escapeHtml(view.feedback.message)}</p>` : '';
+  $('#panel-body').innerHTML = info + content;
+  if (!dialog.open) {
+    dialog.showModal();
+    $('#panel-title').focus();
+  }
+}
+function actionButton(text, options, primary = false) {
+  const data = Object.entries(options).map(([key,value]) => 'data-' + key + '="' + escapeHtml(value) + '"').join(' ');
+  return `<button type="button" class="${primary ? 'primary' : 'quiet'}" ${data}>${escapeHtml(text)}</button>`;
+}
+function recordHTML(record) {
+  if (!record) return '';
+  return `<div class="record">${badge(label(record.status),record.status)}
+    ${record.presentAt ? ' · ' + timeFmt(record.presentAt) : ''}
+    ${record.intervals.length ? '<ul>' + record.intervals.map(interval =>
+      '<li>' + timeFmt(interval.in) + '–' + (interval.out ? timeFmt(interval.out) : 'still checked in') + '</li>').join('') + '</ul>' : ''}
+  </div>`;
+}
+function attendanceControl(event, record, user, channel) {
+  if (event.mode === 'presence' && record) return '';
+  const operation = event.mode === 'presence' ? 'present' : record?.intervals.at(-1)?.out === null ? 'exit' : 'entry';
+  const text = {present:'Mark present',entry:'Check in',exit:'Check out'}[operation];
+  return actionButton(text,{action:'attendance',user,channel,operation},true);
+}
+function managerEnrollment(event) {
+  const roster = event.roster.filter(person => !person.id.startsWith('visitor-'));
+  const canEnroll = roster.filter(person => !person.registration || person.registration === 'rejected');
+  const pending = roster.filter(person => person.registration === 'pending');
+  return `<section class="detail-section">
+    <h3>Registration management</h3>
+    <p class="section-copy">${event.required ? 'An approved registration is required before recording attendance.' : 'This event accepts walk-in attendance.'}</p>
+    ${event.enrollment.includes('manager') && canEnroll.length ? `<form class="flex-row" data-form="enroll"><select class="entry-field" name="user" aria-label="Participant to enroll" required><option value="">Choose a participant</option>${canEnroll.map(person => option(person.id,person.name)).join('')}</select><button class="quiet" type="submit">Enroll participant</button></form>` : ''}
+    ${pending.length ? `<div class="roster">${pending.map(person => `<div class="roster-row"><strong>${escapeHtml(person.name)}</strong><div class="flex-row">${statusTag('pending')}${actionButton('Approve',{action:'review-registration',decision:'approved',user:person.id})}${actionButton('Decline',{action:'review-registration',decision:'rejected',user:person.id})}</div></div>`).join('')}</div>` : ''}
+  </section>`;
+}
+function managerAttendance(event) {
+  const recordable = event.roster.filter(person => person.eligible || person.attendance);
+  const externalForm = event.recorder !== 'self' && !event.required && event.access === 'OPEN';
+  return `<section class="detail-section">
+    <h3>Attendance roster</h3>
+    <p class="section-copy">${event.required ? 'Shows approved registrants.' : 'Manage check-ins for eligible participants and recorded visitors.'} ${event.validation === 'supervisor' ? 'A supervisor confirms attendance.' : ''}</p>
+    ${recordable.length ? `<div class="roster">${recordable.map(person => `<div class="roster-row">
+      <div><strong>${escapeHtml(person.name)}</strong><div>${person.id.startsWith('visitor-') ? badge('External visitor','neutral') : statusTag(person.registration)}</div>${recordHTML(person.attendance)}</div>
+      <div class="flex-row">${event.recorder !== 'self' && person.eligible ? attendanceControl(event,person.attendance,person.id,'staff') : ''}
+        ${person.attendance?.status === 'pending' ? actionButton('Confirm attendance',{action:'review-attendance',user:person.id}) : ''}</div></div>`).join('')}</div>` : '<p class="small">No eligible participants yet.</p>'}
+    ${externalForm ? `<form class="flex-row" data-form="visitor"><input class="entry-field" name="name" type="text" placeholder="Visitor name" aria-label="Visitor name" required minlength="2" maxlength="80" autocomplete="off"><button class="quiet" type="submit">${event.mode === 'interval' ? 'Check in visitor' : 'Mark visitor present'}</button></form>` : ''}
+  </section>`;
+}
+function participantControls(event) {
+  if (view.user === 'guest') return '<section class="detail-section"><p class="small">You’re viewing this event as a public visitor.</p></section>';
+  const canRequest = !event.registration || event.registration === 'rejected';
+  const selfRecord = event.recorder !== 'staff';
+  if (!event.enrollment.length && !selfRecord && !event.ownAttendance) return '';
+  return `<section class="detail-section">
+    <h3>Your participation</h3>
+    ${event.enrollment.length ? `<div class="flex-row section-copy">${statusTag(event.registration)}
+      ${canRequest && event.enrollment.includes('self') ? actionButton('Register',{action:'enroll',kind:'self'},true) : ''}
+      ${canRequest && event.enrollment.includes('approval') ? actionButton('Request registration',{action:'enroll',kind:'approval'},true) : ''}
+    </div>` : ''}
+    ${recordHTML(event.ownAttendance)}
+    ${selfRecord && event.isEligible ? attendanceControl(event,event.ownAttendance,view.user,'self') : ''}
+    ${selfRecord && !event.isEligible ? '<p class="small">Self-service attendance opens after your registration is approved.</p>' : ''}
+  </section>`;
+}
+async function showEvent(id) {
+  const event = await request('GET','/api/events/' + id);
+  view.panel = 'event';
+  view.event = event;
+  const accessSource = event.inherited ? 'Inherited access' : 'Explicit access';
+  renderPanel(event.title,`<div class="detail-intro">
+    <p>${escapeHtml(event.owner)}${event.branch ? ' · ' + escapeHtml(event.branch) : ''}</p>
+    <div class="event-labels">${badge(EVENT_TYPES[event.type],event.type)}${accessTag(event)}${badge(accessSource,'neutral')}</div>
+    <p><strong>${dateFmt(event.date,{weekday:'long',day:'numeric',month:'long'})} · ${event.start}–${event.end}</strong> · ${escapeHtml(event.room)}</p>
+    <p>${escapeHtml(event.details)}</p>
+  </div>
+  ${event.counts ? `<div class="stats"><div class="stat"><strong>${event.counts.expected}</strong>Expected</div><div class="stat"><strong>${event.counts.actual}</strong>Confirmed present</div><div class="stat"><strong>${event.counts.pending}</strong>Pending attendance</div></div>` : ''}
+  ${participantControls(event)}
+  ${event.manager ? managerEnrollment(event) + managerAttendance(event) : ''}`);
+}
+async function showInbox() {
+  view.panel = 'inbox';
+  const notes = await refreshInbox();
+  renderPanel('Inbox',notes.length ? `<div class="stack">${notes.map(note => `<div class="roster-row"><div><strong>${escapeHtml(note.message)}</strong>
+    ${note.title ? '<p class="small">' + escapeHtml(note.title) + '</p>' : ''}</div>
+    ${note.event ? actionButton('Open event', {event:note.event}) : ''}</div>`).join('')}</div>` :
+    '<p class="small">Registration confirmations, requests, and decisions appear here.</p>');
+}
+function showLab() {
+  view.panel = 'lab';
+  renderPanel('Open Artifact tools',`
+    <p class="small">This demo starts from fixed data. A local API applies the same rules across identities. ${store.storage ? 'Edits are saved in this browser when storage is available.' : 'Edits are held in memory for this session.'}</p>
+    <ol class="lab-help">
+      <li>As <strong>Mara Conti</strong>, open <strong>Interaction design lab</strong> and register.</li>
+      <li>Switch to <strong>Luca Rossi</strong>, open the same lecture and mark Mara present. Expected and actual participation update separately.</li>
+      <li>Switch to <strong>Public visitor</strong> to see which events are discoverable anonymously.</li>
+    </ol>
+    <div class="flex-row">${actionButton('Run 8 acceptance checks',{action:'check'},true)}${actionButton('Reset demo data',{action:'reset'})}</div>
+    ${view.results ? `<ul class="lab-help">${view.results.map(result => `<li>${result.error ? 'Failed' : 'Passed'} · ${escapeHtml(result.name)}${result.error ? ' · ' + escapeHtml(result.error) : ''}</li>`).join('')}</ul>` : ''}
+    <details class="detail-section">
+      <summary>How the simulation works</summary>
+      <p class="section-copy">The interface sends Request objects to a JavaScript API and consumes JSON responses. The API connects event leaves, registrations, and attendance by ID, checks permissions and eligibility, and then commits changes through a replaceable storage adapter.</p>
+      <p class="section-copy">Prototype defaults: inherited root access resolves to Closed. Attendance starts at each event’s scheduled local time and advances one minute per recorded action. Duplicate taps return HTTP 409.</p>
+      <p class="section-copy">This scaffold uses seeded schools and events. Event editing and recurrence, attendance corrections, scheduled reminders, push notifications, and NFC are outside the current slice.</p>
+    </details>
+    <section class="detail-section"><h3>API requests</h3><p class="section-copy">Latest live requests first. Acceptance checks run on separate seed data.</p>
+    ${api.log.length ? `<table class="lab-table"><thead><tr><th scope="col">Identity</th><th scope="col">Request</th><th scope="col">Status</th></tr></thead>
+      <tbody>${api.log.map(entry => `<tr><td>${escapeHtml(entry.user)}</td><td><code>${entry.method} ${escapeHtml(entry.path)}</code>${entry.message ? '<br>' + escapeHtml(entry.message) : ''}</td><td>${entry.status}</td></tr>`).join('')}</tbody></table>` : '<p class="small">No requests yet.</p>'}</section>`);
+}
+function showToast(message) {
+  clearTimeout(toastTimer);
+  const toast = $('#toast');
+  toast.textContent = message;
+  toast.hidden = false;
+  toastTimer = setTimeout(() => { toast.hidden = true; },4000);
+}
+function setIdentity(personId) {
+  const person = PEOPLE.find(item => item.id === personId);
+  view.user = person.id;
+  $('#person').value = view.user;
+  $('#initials').textContent = person.id === 'guest' ? '?' : person.name.split(' ').map(part => part[0]).join('');
+}
+function showFeedback(message,error = false) {
+  view.feedback = {message,error};
+  const content = $('#panel-body');
+  content.querySelector('.feedback')?.remove();
+  const feedback = document.createElement('p');
+  feedback.className = 'feedback' + (error ? ' error' : '');
+  feedback.setAttribute('role','status');
+  feedback.textContent = message;
+  content.prepend(feedback);
+  $('#panel').scrollTop = 0;
+}
+async function mutate(action,data,message) {
+  const id = view.event.id;
+  await request('POST','/api/events/' + id + '/' + action,data);
+  await refreshCalendar();
+  await refreshInbox();
+  if (!$('#panel').open) return;
+  await showEvent(id);
+  showFeedback(message);
+}
+async function perform(callback) {
+  if (busy) return;
+  busy = true;
+  try { await callback(); }
+  catch (error) {
+    if ($('#panel').open) showFeedback(error.message,true);
+    else showToast(error.message);
+  } finally {
+    busy = false;
+    if (filtersChanged) {
+      filtersChanged = false;
+      void perform(refreshCalendar);
+    }
+  }
+}
+document.addEventListener('click',event => {
+  const button = event.target.closest('button');
+  if (!button || button.type === 'submit') return;
+  const {action,event:id,view:calendar,day,kind,user,channel,operation,decision} = button.dataset;
+  if (action === 'close-panel') { $('#panel').close(); return; }
+  if (action === 'reset' && !window.confirm('Reset all local demo registrations, attendance, and inbox items?')) return;
+  perform(async () => {
+    view.feedback = null;
+    if (id) return showEvent(id);
+    if (calendar) {
+      view.calendar = calendar;
+      view.day = null;
+      return refreshCalendar();
+    }
+    if (day) {
+      view.day = view.day === day ? null : day;
+      await refreshCalendar();
+      document.querySelector('[data-day="' + day + '"]').focus();
+      return;
+    }
+    if (['previous','next','demo-week','all-days'].includes(action)) {
+      if (action === 'demo-week') view.week = weekStart(DEMO_DATE);
+      if (action === 'previous' || action === 'next') view.week = addDays(view.week,action === 'previous' ? -7 : 7);
+      view.day = null;
+      return refreshCalendar();
+    }
+    if (action === 'inbox') return showInbox();
+    if (action === 'lab') return showLab();
+    if (action === 'check') {
+      button.disabled = true;
+      try { view.results = await runScenarios(); }
+      finally { button.disabled = false; }
+      if ($('#panel').open) showLab();
+      return;
+    }
+    if (action === 'reset') {
+      store.reset();
+      api.log = [];
+      view.results = null;
+      view.week = weekStart(DEMO_DATE);
+      view.day = null;
+      view.calendar = 'explore';
+      $('#owner').value = '';
+      $('#type').value = '';
+      setIdentity('mara');
+      await refreshCalendar();
+      await refreshInbox();
+      if ($('#panel').open) {
+        showLab();
+        showFeedback('The seed data has been restored.');
+      }
+      return;
+    }
+    if (action === 'enroll') return mutate('registration',{kind},kind === 'approval' ? 'Request sent for review.' : 'Registration confirmed.');
+    if (action === 'review-registration') return mutate(action,{user,decision},'Registration ' + decision + '.');
+    if (action === 'attendance') return mutate(action,{user,channel,operation},'Attendance recorded.');
+    if (action === 'review-attendance') return mutate(action,{user},'Attendance confirmed.');
+  });
+});
+$('#panel').addEventListener('close',() => { view.panel = null; view.event = null; view.feedback = null; });
+document.addEventListener('submit',event => {
+  const {form} = event.target.dataset;
+  if (!form) return;
+  event.preventDefault();
+  const values = new FormData(event.target);
+  perform(async () => {
+    view.feedback = null;
+    if (form === 'enroll') return mutate('registration',{kind:'manager',user:values.get('user')},'Participant enrolled.');
+    if (form === 'visitor') return mutate('attendance',{channel:'staff',external:values.get('name'),
+      operation:view.event.mode === 'interval' ? 'entry' : 'present'},'Visitor attendance recorded.');
+  });
+});
+$('#person').addEventListener('change',event => {
+  const nextUser = event.target.value;
+  if (busy) { event.target.value = view.user; return; }
+  perform(async () => {
+    setIdentity(nextUser);
+    if (nextUser === 'guest') view.calendar = 'explore';
+    await refreshCalendar();
+    await refreshInbox();
+  });
+});
+for (const selector of ['#owner','#type']) $(selector).addEventListener('change',() => {
+  if (busy) filtersChanged = true;
+  else void perform(refreshCalendar);
+});
+perform(async () => {
+  $('#person').innerHTML = PEOPLE.map(person => option(person.id,person.name + ' · ' + person.label)).join('');
+  setIdentity(view.user);
+  const schools = await request('GET','/api/schools');
+  $('#owner').innerHTML = option('','All owners') + schools.map(school => option(school.id,school.name)).join('') + option('organization','ITS Marche');
+  $('#type').innerHTML = option('','All event types') + Object.entries(EVENT_TYPES).map(([id,name]) => option(id,name)).join('');
+  await refreshCalendar();
+  await refreshInbox();
+});
+</script>
+</body>
+</html>
