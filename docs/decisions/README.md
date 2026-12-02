@@ -1,10 +1,11 @@
-# Registro delle decisioni
+# Decision log
 
-Le decisioni approvate spiegano il motivo di una scelta e le conseguenze per l’implementazione. Le opzioni ancora aperte sono elencate nei documenti di prodotto e architettura collegati.
+Decision records explain approved choices and their consequences. Open design options live in the relevant requirements, architecture documents, and implementation plans.
 
-| Decisione | Stato |
+| Decision | Status |
 | --- | --- |
-| [0001 · Confini dei servizi backend](0001-service-boundaries.md) | Approvata |
-| [0002 · Rilascio open source e dipendenze](0002-open-source-distribution.md) | Approvata per il criterio di rilascio |
+| [0001 · Backend service boundaries](0001-service-boundaries.md) | Accepted |
+| [0002 · Open-source distribution](0002-open-source-distribution.md) | Accepted |
+| [0003 · Identity ownership and pilot scope](0003-identity-ownership-and-pilot.md) | Accepted |
 
-Per una nuova decisione registra stato, contesto, scelta, alternative rilevanti e conseguenze. Se cambia una decisione approvata, collega il documento che la sostituisce e aggiorna le istruzioni correnti nel documento pertinente. La motivazione precedente resta disponibile per chi deve capire la storia del progetto.
+For a new decision, record its status, context, choice, relevant alternatives, and consequences. Link a superseding decision when the choice changes, and update the current requirements or architecture. Keep earlier records for context.

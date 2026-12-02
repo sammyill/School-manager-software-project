@@ -1,24 +1,31 @@
-# Dati e disponibilità
+# Data and reliability
 
-## Persistenza
+## Storage ownership
 
-| Strumento | Responsabilità |
+| Store | Responsibility |
 | --- | --- |
-| **PostgreSQL** | Fonte autorevole per account, appartenenze, ruoli, sessioni e revoche nel dominio identità. Fonte autorevole per eventi e, nelle fasi successive, iscrizioni, presenze, compiti e consegne nel dominio didattico. Ogni servizio possiede i propri dati e le proprie migrazioni. |
-| **Redis o motore compatibile** | Cache e distribuzione di aggiornamenti in tempo reale. Da valutare come memoria a breve durata per token opachi e prove anti-riuso. Se lo si mette sul percorso di autenticazione, il suo failover e la sua policy di espulsione entrano nel collaudo di quel percorso. |
-| **Database documentale** | Da integrare nella fondazione, anche se il primo rilascio non espone ancora funzionalità documentali. Un possibile primo caso è la persistenza di preferenze di visualizzazione per ITS. La scelta del motore segue i criteri del [rilascio open source](../decisions/0002-open-source-distribution.md). |
+| **PostgreSQL** | Source of truth for identity accounts, memberships, roles, sessions, and revocations. The didactics service owns its events and subsequent enrollments, attendance, assignments, and submissions. Each service owns its tables and migrations. |
+| **Redis or a compatible engine** | Caching and real-time notifications. Its use for short-lived token state and replay tracking is open. If it becomes part of authorization, test eviction and failover for protected operations. |
+| **Document database** | Planned foundation dependency. Institution display preferences are a candidate use case. Select an engine compatible with the [open-source distribution decision](../decisions/0002-open-source-distribution.md). |
 
-Il modello applicativo è multi-ITS. Resta aperto se usare tabelle condivise, schemi o database separati per istituto. È una scelta distinta dalla proprietà delle tabelle tra servizi. Ogni scelta va collaudata su accessi incrociati e ripristino dei dati.
+The long-term choice of shared tables, separate schemas, or separate databases for institutions remains open. This choice is separate from service ownership. Test cross-institution access and restoration for any approach. The [pilot plan](../development/plans/identity-pilot.md) proposes one local identity database with institution-scoped memberships.
 
-## Carico e guasti
+## Development fixtures
 
-- Il picco atteso è la registrazione degli ingressi. Nella fase presenze, la conferma arriva dopo la transazione. Un nuovo tentativo dopo un timeout deve restituire lo stesso esito per la stessa operazione. Ingressi, uscite e nuovi intervalli effettivi rimangono distinguibili.
-- Notifiche, aggiornamenti delle viste ed elaborazioni IA possono partire dopo la conferma. Se una pubblicazione deve sopravvivere a un guasto tra la scrittura e l’invio, valuta una coda persistente o una transactional outbox.
-- Identità e nucleo didattico potranno eseguire più repliche su nodi diversi. Le istanze di identità usano lo stesso emittente logico e uno stato condiviso e coerente. Il failover dei database deve mantenere un solo primario abilitato alla scrittura.
-- La disponibilità dipende anche da rete, bilanciamento, database e capacità residua. Misura durata dell’interruzione e operazioni confermate preservate quando si perde un nodo o un primario. Obiettivi di disponibilità e perdita accettabile dei dati sono ancora da definire. [Replica PostgreSQL](https://www.postgresql.org/docs/current/warm-standby.html) · [Distribuzione delle repliche Kubernetes](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
+- The standard local development command enables fixtures through an explicit environment variable in an explicitly development runtime. Credentials are fictional and intentionally easy to remember. Use a separate local database.
+- Other environments refuse to start if fixture mode is requested. Production also refuses to start when it detects fixture data, including after a development database is copied into production with seeding disabled.
+- Fixture records need reliable provenance and identifiers. Run the startup guard before serving requests. Use the existing [pilot plan](../development/plans/identity-pilot.md#development-fixture-design) to review detection, partial copies, and failure cases.
+- Default administrator credentials belong to the development fixture set. A live administrator requires an explicit, secure provisioning flow.
 
-## Percorso di deploy
+## Load and failures
 
-1. **Primo deploy senza Docker.** Versionare prerequisiti, configurazione, migrazioni e controlli di salute dei servizi effettivi.
-2. **Docker Compose.** Rendere riproducibili l’ambiente di test e il deploy coordinato di applicazioni e dipendenze.
-3. **Kubernetes su più nodi.** Separare i rilasci dei servizi, distribuire le repliche su domini di guasto distinti e provare aggiornamenti progressivi, failover e ripristino con carico. Le migrazioni devono poter convivere con le versioni dell’applicazione che si sovrappongono durante un rilascio. [Compose in produzione](https://docs.docker.com/compose/how-tos/production/) · [Deployments Kubernetes](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+- Check-in is the expected peak workload once attendance exists. Confirm an entrance after the transaction commits. A retry of the same operation returns the same result. Preserve the difference between duplicate check-in and an actual exit and re-entry.
+- Queue notifications or AI processing after the main write where practical. Consider a persistent queue or transactional outbox when delivery must survive an interruption between writing and publishing.
+- Identity and the .NET core can run replicas on different nodes. Identity replicas share one logical issuer and consistent state. Database failover keeps one primary eligible for writes.
+- Measure availability after losing nodes or a primary and record the confirmed writes preserved. Network, load balancing, databases, and spare capacity all affect the result. Availability and acceptable data-loss targets remain open. [PostgreSQL replication](https://www.postgresql.org/docs/current/warm-standby.html) · [Kubernetes replica placement](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
+
+## Deployment path
+
+1. **Initial deployment without Docker.** Version prerequisites, configuration, migrations, and health checks for the active services.
+2. **Docker Compose.** Package repeatable test and coordinated deployment environments.
+3. **Multi-node Kubernetes.** Spread replicas across failure domains and test rolling updates, failover, and recovery under load. Keep migrations compatible with overlapping application versions during releases. [Compose in production](https://docs.docker.com/compose/how-tos/production/) · [Kubernetes deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)

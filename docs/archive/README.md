@@ -1,7 +1,7 @@
-# Archivio Open Artifact
+# Open Artifact archive
 
-Questi materiali documentano la fase iniziale di esplorazione. Per lo sviluppo del prodotto usa i [requisiti correnti](../product/requirements.md) e il [registro delle decisioni](../decisions/README.md).
+These materials capture the early exploration. See the [current requirements](../product/requirements.md) and [decision log](../decisions/README.md) for product development.
 
-- [Specifica iniziale v1.0](School_Manager_Starter_Spec_v1.0.md), scritta per una singola organizzazione con più scuole.
-- [Guida Open Artifact](School-Manager-Open-Artifact-Codex.md), relativa allo starter della fase di prototipazione.
-- [Scaffold HTML autonomo](../../School-Manager-Open-Artifact-Scaffold.html), apribile direttamente nel browser.
+- [Original specification v1.0](School_Manager_Starter_Spec_v1.0.md), written for one organization with several schools.
+- [Open Artifact guide](School-Manager-Open-Artifact-Codex.md), written for the prototype starter.
+- [Standalone HTML scaffold](../../School-Manager-Open-Artifact-Scaffold.html), runnable directly in a browser.

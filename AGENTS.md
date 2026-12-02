@@ -1,10 +1,22 @@
-# Istruzioni per gli agenti di School Manager
+# School Manager agent instructions
 
-- Inizia da [docs/README.md](docs/README.md). Usa il suo indice per leggere i documenti pertinenti al compito e le decisioni collegate prima di modificare codice o documentazione.
-- Per il perimetro di una funzionalità consulta i [requisiti](docs/product/requirements.md). Per scegliere il servizio o la cartella consulta [l’architettura della monorepo](docs/architecture/overview.md). Il [percorso di consegna](docs/development/roadmap.md) indica lo stato corrente e i collaudi attesi.
-- Per login, permessi, token, dispositivi e crittografia leggi [identità e sicurezza](docs/architecture/identity-and-security.md). Per persistenza, cache, failover e deploy leggi [dati e disponibilità](docs/architecture/data-and-reliability.md).
-- Usa le [decisioni architetturali](docs/decisions/README.md) per capire perché è stato scelto un approccio. Le proposte e le questioni aperte richiedono una decisione esplicita solo quando impediscono il lavoro corrente. Segnala le incongruenze rilevanti e porta avanti le parti indipendenti.
-- L’archivio Open Artifact raccoglie il contesto storico. Per il prodotto corrente usa i documenti indicati nell’indice.
-- Mantieni nello stesso cambiamento codice, contratto API, test, traduzioni e documentazione quando una modifica li riguarda. Aggiorna il documento che definisce la regola e rimanda a quello dalle altre pagine. Registra le modifiche architetturali nel registro delle decisioni.
-- Conserva i confini tra ITS e tra servizi. Controlla autorizzazioni e invarianti lato server, anche se il client ha già limitato le azioni disponibili.
-- Scopri i comandi effettivi nei file del componente che tocchi. Esegui i controlli pertinenti e indica cosa hai potuto verificare. La struttura prevista in documentazione precede gli scaffold.
+## Start here
+
+- Read [docs/README.md](docs/README.md), then the relevant requirements, architecture, and decisions before changing the project. The [delivery roadmap](docs/development/roadmap.md) distinguishes the current pilot from later releases.
+- Read [identity and security](docs/architecture/identity-and-security.md) for accounts, roles, tokens, devices, and cryptography. Read [data and reliability](docs/architecture/data-and-reliability.md) for persistence, cache, failover, and deployment. Treat the Open Artifact archive as historical context.
+- Inspect the component's actual manifests and scripts for build and test commands. Paths shown as planned in the documentation become real as the implementation lands.
+
+## Plan, review, and challenge proposals
+
+- For every new feature, restructuring, or refactor, prepare a plan and obtain the user's review and approval before implementation. Cover scope, trade-offs, alternatives, tests, and decisions that affect behavior. Save plans under `docs/development/plans/` and keep their review status current.
+- A small hotfix that narrowly restores documented behavior may proceed directly. Treat a change to architecture, security policy, or product behavior as planned work.
+- Evaluate the user's feature proposals on their merits. Raise concrete problems and trade-offs, propose better options, and discuss material compromises before implementation.
+- When the user accepts a structural compromise, record the expected behavior and its trade-off in [known structural limitations](docs/development/known-limitations.md).
+
+## Keep the repository aligned
+
+- Write documentation, code, identifiers, and code comments in English. Provide all user-facing labels, messages, and errors in Italian and English through localization resources.
+- Update the source document, code, API contract, tests, and translations together when their content changes. Link to the owning document from other pages. Record architectural changes in the [decision log](docs/decisions/README.md).
+- Preserve institution and service boundaries. Enforce authorization and data invariants on the server. Keep development fixtures behind their explicit guards.
+- Run the relevant checks and report what ran. After verification, automatically create a local commit for the completed work. Stage only the task's files and preserve unrelated staged work. Report the commit hash or the concrete failure.
+- Add a `Co-authored-by: Name <email>` trailer for each agent that actually contributed. Use the agent's official attribution when available. For Codex use `Co-authored-by: Codex <noreply@openai.com>`. If a tool provides no attribution address, use the agent name with a repository-local `@school-manager.invalid` address. Use real contributors and avoid duplicate trailers.

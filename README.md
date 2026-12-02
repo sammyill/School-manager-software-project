@@ -1,7 +1,7 @@
 # School Manager
 
-School Manager è una piattaforma per la gestione delle attività didattiche di più ITS. Ogni istituto gestisce in autonomia i propri utenti, ruoli ed eventi. Il primo rilascio copre login, registrazione e gestione degli eventi su web e Android, in italiano e inglese.
+School Manager is a shared platform for autonomous ITS institutions. Each institution manages its own memberships and roles. The first pilot covers sign-in and viewing your role in an institution on the web and Android. Event management follows the identity pilot.
 
-La [documentazione del progetto](docs/README.md) contiene i requisiti correnti, l’architettura della monorepo, le decisioni e il piano di sviluppo. Per lavorare nel repository, parti dalle [istruzioni condivise per gli agenti](AGENTS.md).
+The [project documentation](docs/README.md) contains requirements, architecture, decisions, and the delivery roadmap. The [shared agent instructions](AGENTS.md) apply to work in this repository.
 
-Il repository è nella fase di progettazione. Puoi aprire il [prototipo Open Artifact](School-Manager-Open-Artifact-Scaffold.html) direttamente nel browser. Il [percorso di consegna](docs/development/roadmap.md) descrive come iniziare a costruire l’applicazione.
+The [identity pilot plan](docs/development/plans/identity-pilot.md) is awaiting review. The [Open Artifact prototype](School-Manager-Open-Artifact-Scaffold.html) documents the earlier exploration and runs directly in a browser.

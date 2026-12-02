@@ -1,19 +1,18 @@
-# 0001 · Confini dei servizi backend
+# 0001 · Backend service boundaries
 
-Stato **Approvata** il 1 dicembre 2026.
+**Status** · Accepted, 1 December 2026.
 
-## Contesto
+## Context
 
-Il primo rilascio richiede identità e gestione eventi per ITS autonomi. Il nucleo didattico deve poter assorbire in futuro picchi di ingressi e uscite. Il servizio identità ha un proprio ciclo di vita, mentre le elaborazioni IA hanno carichi e dipendenze diversi.
+The platform serves autonomous ITS institutions. Identity has its own operational lifecycle. The educational core must eventually handle peak check-in and check-out traffic. AI workloads have separate performance and dependency needs.
 
-## Decisione
+## Decision
 
-Usare **NestJS per identità** e **.NET per il monolite didattico**, nello stesso repository con rilasci separati. Prevedere un worker **Python per l’IA** quando viene introdotto il primo caso d’uso. I confini e i percorsi correnti sono descritti nell’[architettura](../architecture/overview.md).
+Use **NestJS for identity** and **.NET for the modular didactics monolith**, in the same repository with independent deploys. Add a **Python worker for AI** with the first approved use case. One framework for both services would reduce the number of build chains. The accepted split preserves C# for the educational core and draws on the Node OAuth/OIDC ecosystem for identity. [Architecture and layout](../architecture/overview.md)
 
-L’opzione di un solo framework per i due servizi avrebbe ridotto il numero di catene di build. La scelta approvata conserva il nucleo didattico in C# e sfrutta l’ecosistema OAuth/OIDC di Node per il servizio di identità.
+## Consequences
 
-## Conseguenze
-
-- Il progetto mantiene due ecosistemi backend fin dal primo rilascio e aggiunge Python quando serve l’IA.
-- Le integrazioni tra servizi richiedono contratti espliciti, verifiche end-to-end e ownership dei dati.
-- Più repliche o processi in background possono assorbire carichi diversi prima di introdurre nuovi confini di servizio.
+- The full product maintains two backend ecosystems and adds Python when AI is introduced.
+- Integration requires explicit contracts, end-to-end verification, and clear data ownership.
+- Additional replicas or background processes can handle distinct loads before the team introduces more service boundaries.
+- The [identity-only pilot decision](0003-identity-ownership-and-pilot.md) stages the introduction of the .NET service after the pilot.

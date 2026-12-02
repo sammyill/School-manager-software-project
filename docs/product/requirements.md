@@ -1,27 +1,34 @@
-# Requisiti di prodotto
+# Product requirements
 
-## Istituti e utenti
+## Institutions and accounts
 
-School Manager è una piattaforma condivisa da più istituti autonomi. Il primo contesto di adozione sono gli ITS delle Marche. Ogni ITS gestisce i propri utenti, ruoli ed eventi e può comprendere più scuole. Il server applica i confini tra ITS anche quando una persona ha accesso a più contesti. Il permesso per agire in un contesto dipende dall’appartenenza, dal ruolo e dalla risorsa coinvolta.
+School Manager is a shared platform for autonomous ITS institutions. The initial audience is ITS institutions in the Marche region of Italy. The identity service manages the sign-in account. Each institution manages its own memberships and assigns roles to its members. An account can belong to several institutions with different roles and a local identity or alias in each. System administrators have a platform role separate from institution membership.
 
-## Primo rilascio
+## Identity pilot
 
-- **Client.** Applicazione web in React e app Android in Kotlin Multiplatform. Il percorso mobile tiene conto del futuro client iOS.
-- **Identità.** Registrazione e login gestiti da School Manager. Dopo l’accesso, l’utente opera nel contesto di un ITS a cui appartiene.
-- **Eventi.** Visualizzazione, creazione e modifica dei rami e degli eventi per gli utenti autorizzati. La struttura è un albero senza profondità fissa. Ogni ramo contiene rami o eventi. Una foglia rappresenta un singolo evento con data, orario e fuso.
-- **Visibilità.** Un nodo può essere pubblico (`OPEN`), riservato (`CLOSED`) o ereditato (`INHERIT`). Il nodo ereditato segue l’antenato con la regola esplicita più vicina. Una regola esplicita del discendente può sostituire quella ereditata.
-- **Lingue.** Italiano e inglese su web e Android, inclusi il login, le azioni, gli errori e la presentazione di date e orari. La traduzione dei testi scritti dagli organizzatori ha un perimetro distinto.
+- **Clients.** A React web client and an Android app built with Kotlin Multiplatform. iOS follows later.
+- **User experience.** Sign in, see the organizations you belong to, and see your roles in the selected organization. A system administrator can see their platform role independently of any institution.
+- **Role-based access.** Permissions are associated with roles. Institution permissions only apply in the institution that granted them. Authorization is enforced on the server.
+- **Development fixtures.** The default local development launch uses fictional users and memorable passwords, with one system administrator. The two test institutions are **ITS Smart Academy** and **ITS Turismo Marche**. Their real names identify target institutions. The users and memberships are synthetic. [ITS Smart Academy](https://www.itssmart.it/faq/) · [ITS Turismo Marche](https://www.itsturismomarche.it/la-fondazione/)
+- **Production startup.** The service rejects an attempt to enable fixtures outside development and refuses to start against a database containing development fixtures, even when seeding is disabled. See the [fixture policy](../architecture/data-and-reliability.md#development-fixtures).
+- **Languages.** All user-facing content is available in Italian and English. Documentation, source code, and code comments use English. Institution names are displayed as proper names.
 
-## Evoluzione prevista
+## Release after the identity pilot
 
-- **Iscrizioni e presenze.** L’iscrizione registra la partecipazione attesa. Ingressi e uscite registrano la presenza effettiva. Se l’evento richiede un’iscrizione anticipata, il check-in accetta solo iscrizioni approvate. Più intervalli di presenza effettivi sono possibili per la stessa persona. Correzioni e revisioni mantengono una traccia verificabile.
-- **Calendari, notifiche e pianificazione.** Calendario personale, esplorazione degli eventi accessibili, generazione ricorrente di singole lezioni e notifiche. Le regole di dettaglio della [specifica iniziale](../archive/School_Manager_Starter_Spec_v1.0.md) sono un riferimento da riallineare al modello multi-ITS prima dell’implementazione.
-- **Compiti e IA.** Compiti, consegne e flussi di revisione. L’IA può supportare feedback, analisi dell’andamento e proposte di correzione. Consegna originale, proposta automatica e decisione umana devono essere distinguibili.
-- **Funzioni mobile successive.** iOS e verifica dell’interazione NFC adatta ai dispositivi previsti. Un’eventuale chat segue il percorso di progettazione della cifratura end-to-end.
+Event and lesson management starts after the pilot. Authorized users can view, create, and modify branches and events. Branches form a tree with no fixed depth. A leaf represents a single event with its own date, time, and time zone.
 
-## Scelte di prodotto aperte
+Nodes can be public (`OPEN`), restricted (`CLOSED`), or inherited (`INHERIT`). An inherited node follows its nearest ancestor with an explicit rule. An explicit descendant rule replaces inheritance for that descendant. The effective rule for a root left on `INHERIT` remains undecided.
 
-- Registrazione pubblica o su invito e procedura per assegnare l’appartenenza a un ITS. Restano da definire il ruolo del codice scolastico e il recupero dell’account.
-- Azioni e ruoli ammessi nella prima versione, accesso anonimo iniziale agli eventi pubblici e regola effettiva per una radice lasciata su `INHERIT`.
-- Regole per annullare, archiviare, eliminare o spostare eventi e rami. Considerare gli effetti sui discendenti e sugli utenti che ne avevano accesso.
-- Individuazione delle operazioni critiche e finestra accettabile per le operazioni ordinarie durante un guasto di identità.
+## Planned evolution
+
+- **Enrollment and attendance.** Enrollment records expected participation. Check-in and check-out record actual attendance. When advance registration is required, only approved enrollments allow check-in. Support multiple attendance intervals and preserve an audit trail for corrections.
+- **Calendars, notifications, and scheduling.** Personal and discovery calendars, recurring generation of individual lessons, and notifications. Review details in the [original specification](../archive/School_Manager_Starter_Spec_v1.0.md) against the multi-institution model before implementation.
+- **Assignments and AI.** Keep original submissions, automated suggestions, and human decisions distinguishable when adding assignments, feedback, and review.
+- **Later mobile features.** iOS and evaluation of suitable NFC interactions. A future chat would have a separate end-to-end encryption design.
+
+## Open product choices
+
+- Live account registration and recovery, invitation flow, and the purpose of the school code.
+- Whether local aliases have display-only semantics or need a unique institutional identifier. The [pilot plan](../development/plans/identity-pilot.md) proposes a membership-level display alias.
+- The initial role catalog and assignment policy are [proposed in the pilot plan](../development/plans/identity-pilot.md#proposed-rbac). Later decisions include anonymous access to public events and rules for moving, canceling, or archiving event branches.
+- Classification of critical operations and acceptable authorization freshness during an identity outage.
