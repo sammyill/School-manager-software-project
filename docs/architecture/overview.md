@@ -6,8 +6,10 @@ The applications live in one repository. Backend services are independently depl
 
 | Path | Responsibility |
 | --- | --- |
-| `apps/web/` | React web client. |
+| `apps/web/` | React web client for regular users and institution administrators. |
+| `apps/admin/` | Dedicated React web portal for platform system administrators. |
 | `apps/mobile/` | Kotlin Multiplatform project, starting with Android. |
+| `packages/` | Shared internal frontend packages (UI primitives, i18n IT/EN resources, typed API client). |
 | `services/identity/` | NestJS for accounts, sign-in, sessions, institution memberships, roles, and revocations. |
 | `services/school-core/` | Modular .NET monolith for events and lessons, including authorization against the specific educational resource. Enrollments, attendance, and assignments follow as modules. |
 | `services/ai/` | Python worker for asynchronous AI jobs after the first use case is approved. |
@@ -22,7 +24,7 @@ Create each directory with the corresponding code and configuration. Document ac
 - **Identity owns account and organization membership state.** An institution is responsible for role assignments in its scope. Identity stores assignments, enforces who can change them, and publishes session and authorization contracts. [Identity and security](identity-and-security.md)
 - **The .NET core owns educational resources.** It checks the permission on the specific resource and its institution after identity verification. Each service writes its own tables. [Data and reliability](data-and-reliability.md)
 - **The AI worker handles explicit jobs.** The core will send the minimum information required and retain the output and human review. Job processing has its own lifecycle.
-- **Web and Android use the same public contract.** Plan compatibility for released clients when changing it. The API uses stable error codes and the clients render localized messages.
+- **Web, admin portal, and Android use the same public contract.** Plan compatibility for released clients when changing it. The API uses stable error codes and the clients render localized messages. See [Decision 0004](../decisions/0004-shared-institution-database-and-admin-portal.md) for the separation between `apps/web/` and `apps/admin/`.
 
 ## Implementation conventions
 

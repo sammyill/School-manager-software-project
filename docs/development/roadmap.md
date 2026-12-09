@@ -4,9 +4,9 @@ The repository contains documentation and the [historical prototype](../archive/
 
 ## Identity-only pilot
 
-Review the [identity pilot plan](plans/identity-pilot.md) before implementation. The plan covers the minimum NestJS, React, Android, and PostgreSQL foundations, fictional users, institution-specific RBAC, and production startup guards.
+Review the [identity pilot plan](plans/identity-pilot.md) before implementation. The plan covers the NestJS (`Drizzle ORM` + `pg` + SQL migrations), React (`apps/web/`, `apps/admin/`, and shared `packages/*`), Android KMP, and PostgreSQL foundations, fictional users, institution-specific RBAC, platform and institution administration workflows, self-registration with pending membership approval, and production startup guards.
 
-The first user flow is sign-in followed by a view of the account's role within its selected institution. It validates account separation, membership scope, and localization on web and Android. Event management starts in the following release.
+The pilot delivers sign-in, self-registration with membership requests, role visibility per institution on web and Android, platform administration on `apps/admin/`, and institution membership administration on `apps/web/`. Event management starts in the following release.
 
 ## Event management release
 

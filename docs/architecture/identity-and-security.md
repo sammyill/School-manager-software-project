@@ -4,7 +4,7 @@
 
 NestJS owns account registration, authentication, sessions, and revocation. An account can belong to several ITS institutions through separate memberships, each with its own local identity or alias and institution roles. Institutions control role assignments in their own scope. Identity persists those assignments and enforces the scope of any role change.
 
-System administrators are identified by a platform role separate from institution membership. The [pilot plan](../development/plans/identity-pilot.md#proposed-rbac) proposes the starting permissions and the scope of each role. The .NET core will apply institution permissions to individual lessons or events when those resources enter the product.
+System administrators are identified by a platform role separate from institution membership and authenticate through the dedicated `apps/admin/` portal using a separate `platform_admin` session audience. Platform administrators manage institutions, platform accounts, platform roles, and `institution_admin` appointments, while institution administrators manage internal memberships and roles up to `institution_admin` within their own institution without browsing global accounts. See [Decision 0004](../decisions/0004-shared-institution-database-and-admin-portal.md) and the [pilot plan](../development/plans/identity-pilot.md#proposed-rbac). The .NET core will apply institution permissions to individual lessons or events when those resources enter the product.
 
 ## Authentication
 
@@ -31,6 +31,6 @@ For a cached introspection result, use the earlier of the token expiry and cache
 
 ## Open choices
 
-- Live registration, invitations, school code, account recovery, and device enrollment and revocation.
+- Email verification, user-consent invitations, school code, account recovery, live administrator CLI provisioning, and device enrollment and revocation.
 - Access and refresh token lifetimes, cache window, revocation rules, and critical-action classification. The earlier one-to-two-hour access token suggestion remains to be evaluated.
 - Library versions for opaque tokens and DPoP, mTLS deployment, and fallback policy when a client cannot negotiate hybrid TLS.

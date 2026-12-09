@@ -6,8 +6,8 @@ School Manager is a shared platform for autonomous ITS institutions. The initial
 
 ## Identity pilot
 
-- **Clients.** A React web client and an Android app built with Kotlin Multiplatform. iOS follows later.
-- **User experience.** Sign in, see the organizations you belong to, and see your roles in the selected organization. A system administrator can see their platform role independently of any institution.
+- **Clients.** A React user/institution web client (`apps/web/`), a dedicated React platform-admin web portal (`apps/admin/`), and an Android app built with Kotlin Multiplatform (`apps/mobile/`). iOS follows later.
+- **User experience.** Sign in, self-register with zero initial permissions, browse active institutions and request membership with a target role (`student`, `teacher`, or `institution_admin`), view approved organizations and roles, and view pending requests. System administrators manage institutions, platform accounts, platform roles, and institution administrator appointments from `apps/admin/`. Institution administrators manage their institution's members, roles (up to `institution_admin`), and pending membership requests from `apps/web/`.
 - **Role-based access.** Permissions are associated with roles. Institution permissions only apply in the institution that granted them. Authorization is enforced on the server.
 - **Development fixtures.** The default local development launch uses fictional users and memorable passwords, with one system administrator. The two test institutions are **ITS Smart Academy** and **ITS Turismo Marche**. Their real names identify target institutions. The users and memberships are synthetic. [ITS Smart Academy](https://www.itssmart.it/faq/) · [ITS Turismo Marche](https://www.itsturismomarche.it/la-fondazione/)
 - **Production startup.** The service rejects an attempt to enable fixtures outside development and refuses to start against a database containing development fixtures, even when seeding is disabled. See the [fixture policy](../architecture/data-and-reliability.md#development-fixtures).
@@ -28,7 +28,7 @@ Nodes can be public (`OPEN`), restricted (`CLOSED`), or inherited (`INHERIT`). A
 
 ## Open product choices
 
-- Live account registration and recovery, invitation flow, and the purpose of the school code.
+- Email verification, account recovery, user-consent invitation acceptance flow (replacing direct association in later releases), and the purpose of the school code.
 - Whether local aliases have display-only semantics or need a unique institutional identifier. The [pilot plan](../development/plans/identity-pilot.md) proposes a membership-level display alias.
 - The initial role catalog and assignment policy are [proposed in the pilot plan](../development/plans/identity-pilot.md#proposed-rbac). Later decisions include anonymous access to public events and rules for moving, canceling, or archiving event branches.
 - Classification of critical operations and acceptable authorization freshness during an identity outage.

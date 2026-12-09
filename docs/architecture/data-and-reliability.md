@@ -8,7 +8,7 @@
 | **Redis or a compatible engine** | Caching and real-time notifications. Its use for short-lived token state and replay tracking is open. If it becomes part of authorization, test eviction and failover for protected operations. |
 | **Document database** | Planned foundation dependency. Institution display preferences are a candidate use case. Select an engine compatible with the [open-source distribution decision](../decisions/0002-open-source-distribution.md). |
 
-The long-term choice of shared tables, separate schemas, or separate databases for institutions remains open. This choice is separate from service ownership. Test cross-institution access and restoration for any approach. The [pilot plan](../development/plans/identity-pilot.md) proposes one local identity database with institution-scoped memberships.
+Within each service boundary, institutions share a single PostgreSQL database with `institution_id`-scoped tables rather than using one database per institution. This choice is separate from service ownership (`services/identity` and `services/school-core` still own separate databases). Enforce cross-institution isolation through server-side authorization, composite/unique constraints, and automated cross-institution denial tests, and evaluate PostgreSQL Row-Level Security when `services/school-core` is introduced. See [Decision 0004](../decisions/0004-shared-institution-database-and-admin-portal.md) and [known structural limitations](../development/known-limitations.md).
 
 ## Development fixtures
 
