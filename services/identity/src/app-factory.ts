@@ -8,6 +8,7 @@ import { RUNTIME_CONFIG, type RuntimeConfig } from './config/runtime-config';
 export async function createIdentityApp(): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule, {
     logger: ['error', 'warn', 'log'],
+    abortOnError: false,
   });
 
   const config = app.get<RuntimeConfig>(RUNTIME_CONFIG);
