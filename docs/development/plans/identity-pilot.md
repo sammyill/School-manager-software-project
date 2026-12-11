@@ -1,6 +1,6 @@
 # Identity pilot implementation plan
 
-**Status** · Approved architectural scope, ready for final sign-off before Milestone 1 (updated 9 December 2026).
+**Status** · Approved — Milestone 1 in implementation (11 December 2026).
 
 ## Outcome and scope
 

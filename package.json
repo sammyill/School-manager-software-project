@@ -1,0 +1,18 @@
+{
+  "name": "school-manager",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev:identity": "pnpm --filter @school-manager/identity dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:identity": "pnpm --filter @school-manager/identity test",
+    "test:identity:integration": "pnpm --filter @school-manager/identity test:integration",
+    "db:migrate:identity": "pnpm --filter @school-manager/identity db:migrate",
+    "db:seed:identity": "pnpm --filter @school-manager/identity db:seed"
+  }
+}

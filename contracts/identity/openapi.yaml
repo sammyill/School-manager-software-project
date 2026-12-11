@@ -1,0 +1,442 @@
+openapi: 3.1.0
+info:
+  title: School Manager Identity API
+  version: 0.1.0
+  description: >
+    Public HTTP contract for the School Manager Identity Service (Milestone 1).
+    Consumed by apps/web (user_portal), apps/admin (platform_admin), and apps/mobile (mobile).
+    All API error codes are stable English identifiers; clients render localized Italian and English messages.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+
+components:
+  securitySchemes:
+    UserSessionCookie:
+      type: apiKey
+      in: cookie
+      name: sm_session
+      description: Opaque HttpOnly session cookie for apps/web (audience = user_portal).
+    AdminSessionCookie:
+      type: apiKey
+      in: cookie
+      name: sm_admin_session
+      description: Opaque HttpOnly session cookie for apps/admin (audience = platform_admin).
+    MobileBearerAuth:
+      type: http
+      scheme: bearer
+      description: Opaque session token for apps/mobile (audience = mobile).
+
+  schemas:
+    ApiErrorCode:
+      type: string
+      enum:
+        - VALIDATION_ERROR
+        - INVALID_CREDENTIALS
+        - ACCOUNT_SUSPENDED
+        - FIXTURE_AUTH_DISABLED
+        - UNAUTHENTICATED
+        - SESSION_EXPIRED
+        - SESSION_AUDIENCE_MISMATCH
+        - PLATFORM_ROLE_REQUIRED
+        - INSTITUTION_ACCESS_DENIED
+        - MEMBERSHIP_SUSPENDED
+        - NOT_FOUND
+        - INTERNAL_SERVER_ERROR
+
+    ApiErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              $ref: '#/components/schemas/ApiErrorCode'
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+
+    HealthResponse:
+      type: object
+      required: [status, service, environment]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+          enum: [identity]
+        environment:
+          type: string
+          enum: [development, test, staging, production]
+
+    UserLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+        clientType:
+          type: string
+          enum: [web, mobile]
+          default: web
+
+    AdminLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+
+    SessionAudience:
+      type: string
+      enum: [user_portal, platform_admin, mobile]
+
+    PlatformRoleKey:
+      type: string
+      enum: [system_admin]
+
+    InstitutionRoleKey:
+      type: string
+      enum: [institution_admin, teacher, student]
+
+    InstitutionSummary:
+      type: object
+      required: [id, slug, name, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+
+    MembershipView:
+      type: object
+      required: [membershipId, institution, localAlias, status, roles, permissions]
+      properties:
+        membershipId:
+          type: string
+          format: uuid
+        institution:
+          $ref: '#/components/schemas/InstitutionSummary'
+        localAlias:
+          type: [string, 'null']
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstitutionRoleKey'
+        permissions:
+          type: array
+          items:
+            type: string
+
+    MeProfileResponse:
+      type: object
+      required: [catalogVersion, session, account, platform, memberships]
+      properties:
+        catalogVersion:
+          type: string
+        session:
+          type: object
+          required: [id, audience, expiresAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            audience:
+              $ref: '#/components/schemas/SessionAudience'
+            expiresAt:
+              type: string
+              format: date-time
+        account:
+          type: object
+          required: [id, email, displayName, status]
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type: string
+              format: email
+            displayName:
+              type: string
+            status:
+              type: string
+              enum: [ACTIVE, SUSPENDED]
+        platform:
+          type: object
+          required: [roles, permissions]
+          properties:
+            roles:
+              type: array
+              items:
+                $ref: '#/components/schemas/PlatformRoleKey'
+            permissions:
+              type: array
+              items:
+                type: string
+        memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembershipView'
+        accessToken:
+          type: string
+          description: Returned only when clientType is mobile on POST /auth/login.
+
+    PlatformSessionResponse:
+      type: object
+      required: [session, account, platform]
+      properties:
+        session:
+          type: object
+          required: [id, audience, expiresAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            audience:
+              type: string
+              enum: [platform_admin]
+            expiresAt:
+              type: string
+              format: date-time
+        account:
+          type: object
+          required: [id, email, displayName, status]
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type: string
+              format: email
+            displayName:
+              type: string
+            status:
+              type: string
+              enum: [ACTIVE, SUSPENDED]
+        platform:
+          type: object
+          required: [roles, permissions]
+          properties:
+            roles:
+              type: array
+              items:
+                $ref: '#/components/schemas/PlatformRoleKey'
+            permissions:
+              type: array
+              items:
+                type: string
+
+paths:
+  /health:
+    get:
+      summary: Service health check
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /auth/login:
+    post:
+      summary: Sign in for user_portal (web cookie) or mobile (Bearer token)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequest'
+      responses:
+        '200':
+          description: Authenticated profile (sets sm_session cookie for web, returns accessToken for mobile)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeProfileResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Fixture authentication disabled or account suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /auth/admin/login:
+    post:
+      summary: Sign in for the dedicated platform admin portal (apps/admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminLoginRequest'
+      responses:
+        '200':
+          description: Authenticated platform administrator profile (sets sm_admin_session cookie)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeProfileResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Platform role required, fixture authentication disabled, or account suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /auth/logout:
+    post:
+      summary: Revoke current opaque session and clear matching cookie
+      parameters:
+        - name: x-session-portal
+          in: header
+          required: false
+          schema:
+            type: string
+            enum: [user_portal, platform_admin]
+          description: Optional hint when both sm_session and sm_admin_session cookies are present on localhost.
+      security:
+        - UserSessionCookie: []
+        - AdminSessionCookie: []
+        - MobileBearerAuth: []
+      responses:
+        '204':
+          description: Session revoked
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /me:
+    get:
+      summary: Read authenticated account, platform roles, and approved institution memberships
+      parameters:
+        - name: x-session-portal
+          in: header
+          required: false
+          schema:
+            type: string
+            enum: [user_portal, platform_admin]
+      security:
+        - UserSessionCookie: []
+        - AdminSessionCookie: []
+        - MobileBearerAuth: []
+      responses:
+        '200':
+          description: Authenticated identity profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeProfileResponse'
+        '401':
+          description: Unauthenticated or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /me/memberships/{institutionId}:
+    get:
+      summary: Read the authenticated user's membership and roles in a specific institution
+      parameters:
+        - name: institutionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - UserSessionCookie: []
+        - MobileBearerAuth: []
+      responses:
+        '200':
+          description: Scoped institution membership details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipView'
+        '400':
+          description: Invalid institution UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Cross-institution access denied, suspended membership, or session audience mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /platform/session:
+    get:
+      summary: Verify active platform_admin session and platform role
+      security:
+        - AdminSessionCookie: []
+      responses:
+        '200':
+          description: Verified platform administrator session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformSessionResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Session audience mismatch or missing system_admin role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
