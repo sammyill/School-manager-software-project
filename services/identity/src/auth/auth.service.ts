@@ -17,7 +17,8 @@ import {
   sessions,
 } from '../db/schema';
 import { hasReservedFixtureUuid } from '../fixtures/fixture-definitions';
-import { verifyPassword } from './password';
+import { isPgUniqueViolation } from '../common/pg-errors';
+import { hashPassword, verifyPassword } from './password';
 
 export interface AuthenticatedSession {
   sessionId: string;
@@ -73,6 +74,86 @@ export class AuthService {
         HttpStatus.FORBIDDEN,
       );
     }
+  }
+
+  async registerAccount(params: {
+    email: string;
+    password: string;
+    displayName: string;
+    audience: 'user_portal' | 'mobile';
+  }): Promise<CreatedSessionResult> {
+    const emailTrimmed = params.email.trim();
+    const emailNormalized = emailTrimmed.toLowerCase();
+    const displayNameTrimmed = params.displayName.trim();
+    const passwordHash = await hashPassword(params.password);
+
+    let createdAccountId: string;
+    try {
+      const [createdAccount] = await this.db
+        .insert(accounts)
+        .values({
+          email: emailTrimmed,
+          emailNormalized,
+          displayName: displayNameTrimmed,
+          passwordHash,
+          status: 'ACTIVE',
+          isDevFixture: false,
+        })
+        .returning({ id: accounts.id });
+
+      if (!createdAccount) {
+        throw new ApiHttpException(
+          ApiErrorCode.INTERNAL_SERVER_ERROR,
+          'Unable to create account.',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+      createdAccountId = createdAccount.id;
+    } catch (error) {
+      if (isPgUniqueViolation(error)) {
+        throw new ApiHttpException(
+          ApiErrorCode.EMAIL_ALREADY_EXISTS,
+          'An account with this email address already exists.',
+          HttpStatus.CONFLICT,
+        );
+      }
+      throw error;
+    }
+
+    const rawToken = generateOpaqueSessionToken();
+    const tokenHash = hashSessionToken(rawToken);
+    const expiresAt = new Date(Date.now() + this.config.sessionTtlSeconds * 1000);
+
+    const [createdSession] = await this.db
+      .insert(sessions)
+      .values({
+        accountId: createdAccountId,
+        tokenHash,
+        audience: params.audience,
+        expiresAt,
+      })
+      .returning({
+        id: sessions.id,
+        accountId: sessions.accountId,
+        audience: sessions.audience,
+        expiresAt: sessions.expiresAt,
+      });
+
+    if (!createdSession) {
+      throw new ApiHttpException(
+        ApiErrorCode.INTERNAL_SERVER_ERROR,
+        'Unable to create session.',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+
+    return {
+      rawToken,
+      sessionId: createdSession.id,
+      accountId: createdSession.accountId,
+      audience: createdSession.audience,
+      expiresAt: createdSession.expiresAt,
+    };
   }
 
   async loginWithPassword(params: {

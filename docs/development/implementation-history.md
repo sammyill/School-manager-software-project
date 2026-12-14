@@ -3,6 +3,16 @@
 **Scope** · Chronological summary of completed milestones and landed capabilities. Git history remains the authoritative commit log; this file provides a quick reference for developers and AI agents.
 **Last aligned** · 14 December 2026.
 
+## 2026-12-14 · Identity Pilot — Milestone 2 (Governance, onboarding, requests & audit log APIs)
+
+- **Components:** `services/identity/`, `contracts/identity/openapi.yaml` (`0.2.0`)
+- **Decisions applied:** [ADR 0003](../decisions/0003-identity-ownership-and-pilot.md), [ADR 0004](../decisions/0004-shared-institution-database-and-admin-portal.md)
+- **Delivered:**
+  - Open self-registration (`POST /api/v1/auth/register`) creating zero-permission accounts, public active institution directory (`GET /api/v1/institutions/public`), and user membership request workflows (`GET/POST/DELETE /api/v1/me/membership-requests`) with duplicate pending request prevention.
+  - Institution Admin endpoints (`/api/v1/institutions/:institutionId/members`, `/membership-requests`) enforcing strict institution scoping, anti-enumeration (exact-email association without cross-institution exposure or password overwrite), and `LAST_INSTITUTION_ADMIN_GUARD`.
+  - Platform Admin endpoints (`/api/v1/platform/institutions`, `/accounts`, `/platform-roles/system_admin`, `/institutions/:id/admins`, `/membership-requests`, `/audit-logs`) restricted to `platform_admin` sessions + `system_admin` role, enforcing Option A scope separation (`INSTITUTION_SCOPE_REQUIRED` for non-`institution_admin` requests), `LAST_SYSTEM_ADMIN_GUARD`, and transactional audit logging.
+  - Updated `contracts/identity/openapi.yaml` (`0.2.0`) and added PostgreSQL 18 integration tests covering end-to-end onboarding, cross-institution denial, audience isolation, anti-enumeration, and anti-lockout invariants.
+
 ## 2026-12-11 · Identity Pilot — Milestone 1 (Identity foundation, DB schema, auth & fixture guard)
 
 - **Components:** Root monorepo (`pnpm` workspaces), `services/identity/`, `contracts/identity/openapi.yaml`

@@ -30,6 +30,13 @@ const UserLoginBodySchema = z.object({
   clientType: z.enum(['web', 'mobile']).optional().default('web'),
 });
 
+const RegisterBodySchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8).max(128),
+  displayName: z.string().trim().min(1).max(120),
+  clientType: z.enum(['web', 'mobile']).optional().default('web'),
+});
+
 const AdminLoginBodySchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
@@ -65,6 +72,53 @@ export class AuthController {
     const created = await this.authService.loginWithPassword({
       email: parsed.data.email,
       password: parsed.data.password,
+      audience,
+    });
+
+    if (audience === 'user_portal') {
+      response.cookie(USER_SESSION_COOKIE, created.rawToken, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: this.config.cookieSecure,
+        path: '/',
+        expires: created.expiresAt,
+      });
+    }
+
+    const resolvedSession = await this.authService.resolveSession(
+      created.rawToken,
+    );
+    const profile = await this.identityService.getMe(resolvedSession);
+
+    return {
+      ...profile,
+      ...(audience === 'mobile' ? { accessToken: created.rawToken } : {}),
+    };
+  }
+
+  @Post('register')
+  @HttpCode(HttpStatus.CREATED)
+  async registerUser(
+    @Body() rawBody: unknown,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const parsed = RegisterBodySchema.safeParse(rawBody);
+    if (!parsed.success) {
+      throw new ApiHttpException(
+        ApiErrorCode.VALIDATION_ERROR,
+        'Invalid registration payload.',
+        HttpStatus.BAD_REQUEST,
+        { issues: parsed.error.issues.map((i) => i.message) },
+      );
+    }
+
+    const audience =
+      parsed.data.clientType === 'mobile' ? 'mobile' : 'user_portal';
+
+    const created = await this.authService.registerAccount({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      displayName: parsed.data.displayName,
       audience,
     });
 

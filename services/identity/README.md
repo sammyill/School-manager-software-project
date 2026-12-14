@@ -2,8 +2,8 @@
 
 NestJS identity service backed by PostgreSQL and Drizzle ORM with explicit SQL migrations. Owns accounts, institution registry, memberships, role assignments, membership requests, opaque sessions, development fixtures, and audit logs.
 
-- **Contract:** [contracts/identity/openapi.yaml](../../contracts/identity/openapi.yaml)
-- **Architecture:** [Identity and security](../../docs/architecture/identity-and-security.md) · [Decision 0004](../../docs/decisions/0004-shared-institution-database-and-admin-portal.md)
+- **Contract:** [contracts/identity/openapi.yaml](../../contracts/identity/openapi.yaml) (`v0.2.0` — Auth, Self-Registration, Public ITS Directory, Membership Requests, Institution Admin, Platform Admin, and Audit Logs)
+- **Architecture:** [Identity and security](../../docs/architecture/identity-and-security.md) · [Engineering guidelines](../../docs/architecture/engineering-guidelines.md) · [Decision 0004](../../docs/decisions/0004-shared-institution-database-and-admin-portal.md)
 
 ## Prerequisites
 
