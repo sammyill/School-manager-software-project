@@ -1,5 +1,8 @@
 # Architecture and monorepo layout
 
+**Scope** · Monorepo layout, component ownership, and cross-service boundaries.
+**Last aligned** · 14 December 2026.
+
 The applications live in one repository. Backend services are independently deployable. See the [service boundary decision](../decisions/0001-service-boundaries.md) for the choice of NestJS, .NET, and Python.
 
 ## Planned layout
@@ -31,4 +34,4 @@ Create each directory with the corresponding code and configuration. Document ac
 - Keep product rules in the service that owns the resource. Share versioned contracts across languages.
 - Update the contract and check affected clients when changing an API response.
 - Measure interactive path contention before extracting an additional service. A background process can use the existing service and data boundaries.
-- Review [identity and security](identity-and-security.md) and [data and reliability](data-and-reliability.md) when changing authentication, storage, or deployment.
+- Review [identity and security](identity-and-security.md), [data and reliability](data-and-reliability.md), and [engineering guidelines](engineering-guidelines.md) when changing authentication, storage, API contracts, or deployment.

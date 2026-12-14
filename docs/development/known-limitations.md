@@ -1,5 +1,8 @@
 # Known structural limitations
 
+**Scope** · Intentionally accepted implementation compromises, their safeguards, and criteria for revisiting them. Operational bugs belong in GitHub Issues; pending choices belong in [open decisions](open-decisions.md).
+**Last aligned** · 14 December 2026.
+
 Record implementation compromises here after user review and acceptance. The expected behavior belongs in the relevant requirements or architecture document. Link that document and the plan or decision that explains the compromise.
 
 Each entry should explain the accepted behavior, its impact, options considered, safeguards, and what would justify revisiting it.
@@ -17,7 +20,7 @@ Each entry should explain the accepted behavior, its impact, options considered,
 
 ### Direct membership association by Institution Administrators during the pilot
 
-- **Owning docs:** [Product requirements](../product/requirements.md#identity-pilot) · [Identity pilot plan](plans/identity-pilot.md)
+- **Owning docs:** [Product requirements](../product/requirements.md#identity-pilot) · [Decision 0004](../decisions/0004-shared-institution-database-and-admin-portal.md)
 - **Accepted behavior:** When an Institution Administrator adds an already-registered account to their institution by exact email, the membership and assigned role become active immediately without waiting for explicit user acceptance of an invitation.
 - **Impact:** An existing user can be associated with an additional institution without first confirming consent.
 - **Options considered:** Email/in-app invitation flow requiring explicit user acceptance before activating the membership.
@@ -26,7 +29,7 @@ Each entry should explain the accepted behavior, its impact, options considered,
 
 ### Password authentication during the local pilot before WebAuthn and DPoP
 
-- **Owning docs:** [Identity and security](../architecture/identity-and-security.md#authentication) · [Identity pilot plan](plans/identity-pilot.md)
+- **Owning docs:** [Identity and security](../architecture/identity-and-security.md#authentication) · [Open decisions](open-decisions.md)
 - **Accepted behavior:** Local development and pilot workflows authenticate via password hashes (`scrypt`/`argon2id`) and opaque database-backed session tokens rather than WebAuthn passkeys and DPoP-bound tokens.
 - **Impact:** Pilot authentication does not yet provide phishing-resistant credentials, sender-constrained tokens, or email verification.
 - **Options considered:** Implementing WebAuthn, DPoP, and email invitations before any pilot UI or administration workflows.

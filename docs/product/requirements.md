@@ -1,5 +1,8 @@
 # Product requirements
 
+**Scope** · Functional behavior, user roles, and institutional boundaries.
+**Last aligned** · 14 December 2026.
+
 ## Institutions and accounts
 
 School Manager is a shared platform for autonomous ITS institutions. The initial audience is ITS institutions in the Marche region of Italy. The identity service manages the sign-in account. Each institution manages its own memberships and assigns roles to its members. An account can belong to several institutions with different roles and a local identity or alias in each. System administrators have a platform role separate from institution membership.
@@ -28,7 +31,4 @@ Nodes can be public (`OPEN`), restricted (`CLOSED`), or inherited (`INHERIT`). A
 
 ## Open product choices
 
-- Email verification, account recovery, user-consent invitation acceptance flow (replacing direct association in later releases), and the purpose of the school code.
-- Whether local aliases have display-only semantics or need a unique institutional identifier. The [pilot plan](../development/plans/identity-pilot.md) proposes a membership-level display alias.
-- The initial role catalog and assignment policy are [proposed in the pilot plan](../development/plans/identity-pilot.md#proposed-rbac). Later decisions include anonymous access to public events and rules for moving, canceling, or archiving event branches.
-- Classification of critical operations and acceptable authorization freshness during an identity outage.
+Pending product decisions (email verification, user-consent invitations, `school_code`, anonymous access to public events, root `INHERIT` visibility, and institutional import identifiers) are tracked centrally in [open decisions](../development/open-decisions.md).

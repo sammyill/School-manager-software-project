@@ -1,16 +1,19 @@
 # Identity and security
 
+**Scope** · Accounts, memberships, RBAC catalog, session audiences, authentication, outage behavior, and cryptography.
+**Last aligned** · 14 December 2026.
+
 ## Accounts, memberships, and roles
 
 NestJS owns account registration, authentication, sessions, and revocation. An account can belong to several ITS institutions through separate memberships, each with its own local identity or alias and institution roles. Institutions control role assignments in their own scope. Identity persists those assignments and enforces the scope of any role change.
 
-System administrators are identified by a platform role separate from institution membership and authenticate through the dedicated `apps/admin/` portal using a separate `platform_admin` session audience. Platform administrators manage institutions, platform accounts, platform roles, and `institution_admin` appointments, while institution administrators manage internal memberships and roles up to `institution_admin` within their own institution without browsing global accounts. See [Decision 0004](../decisions/0004-shared-institution-database-and-admin-portal.md) and the [pilot plan](../development/plans/identity-pilot.md#proposed-rbac). The .NET core will apply institution permissions to individual lessons or events when those resources enter the product.
+System administrators are identified by a platform role (`system_admin`) separate from institution membership and authenticate through the dedicated `apps/admin/` portal using a separate `platform_admin` session audience (`sm_admin_session` cookie). Platform administrators manage institutions, platform accounts, platform roles, and `institution_admin` appointments/approvals, while institution administrators (`institution_admin`) manage internal memberships, roles (`student`, `teacher`, `institution_admin`), and pending membership requests within their own institution without browsing global accounts. Regular users (`user_portal` via `sm_session` cookie; `mobile` via `Authorization: Bearer`) may self-register with zero permissions and request membership in active institutions, receiving roles only upon authorized approval. See [Decision 0004](../decisions/0004-shared-institution-database-and-admin-portal.md). The .NET core will apply institution permissions to individual lessons or events when those resources enter the product.
 
 ## Authentication
 
 The agreed target is WebAuthn for sign-in and opaque access tokens bound to a client key with DPoP. Identity exposes token status and the key binding through introspection. Protected APIs check the DPoP proof. For Android, evaluate an OAuth native-app flow with PKCE and an application key protected by Android Keystore. Passkeys, the school code, and managed-device registration serve distinct purposes. Account credentials and institution membership are verified by the server. [OAuth for native apps](https://www.rfc-editor.org/rfc/rfc8252.html) · [DPoP](https://www.rfc-editor.org/rfc/rfc9449.html) · [Android Keystore](https://developer.android.com/privacy-and-security/keystore)
 
-Synthetic passwords are enabled only by the explicit local development configuration. The [development fixture policy](data-and-reliability.md#development-fixtures) governs seeding and startup. The [pilot plan](../development/plans/identity-pilot.md) proposes the sequence for local password sign-in and the live authentication target.
+Synthetic passwords are enabled only by the explicit local development configuration. The [development fixture policy](data-and-reliability.md#development-fixtures) governs seeding and startup. During the local pilot, opaque server-side database sessions back `user_portal`, `platform_admin`, and `mobile` audiences until WebAuthn and DPoP land; see [known structural limitations](../development/known-limitations.md).
 
 ## Identity outage
 
@@ -31,6 +34,4 @@ For a cached introspection result, use the earlier of the token expiry and cache
 
 ## Open choices
 
-- Email verification, user-consent invitations, school code, account recovery, live administrator CLI provisioning, and device enrollment and revocation.
-- Access and refresh token lifetimes, cache window, revocation rules, and critical-action classification. The earlier one-to-two-hour access token suggestion remains to be evaluated.
-- Library versions for opaque tokens and DPoP, mTLS deployment, and fallback policy when a client cannot negotiate hybrid TLS.
+Pending security and authentication decisions (WebAuthn/DPoP library choices, token lifetimes, outage cache windows, email verification, user-consent invitations, recovery, live admin CLI provisioning, hybrid TLS fallback, and mTLS) are tracked centrally in [open decisions](../development/open-decisions.md).

@@ -1,5 +1,8 @@
 # Data and reliability
 
+**Scope** · Storage ownership, multi-institution tenancy, development fixtures, reliability, and deployment stages.
+**Last aligned** · 14 December 2026.
+
 ## Storage ownership
 
 | Store | Responsibility |
@@ -14,7 +17,7 @@ Within each service boundary, institutions share a single PostgreSQL database wi
 
 - The standard local development command enables fixtures through an explicit environment variable in an explicitly development runtime. Credentials are fictional and intentionally easy to remember. Use a separate local database.
 - Other environments refuse to start if fixture mode is requested. Production also refuses to start when it detects fixture data, including after a development database is copied into production with seeding disabled.
-- Fixture records need reliable provenance and identifiers. Run the startup guard before serving requests. Use the existing [pilot plan](../development/plans/identity-pilot.md#development-fixture-design) to review detection, partial copies, and failure cases.
+- Fixture records need reliable provenance and identifiers (batch table `fixture_batches`, record-level `is_dev_fixture` / `fixture_batch_id` markers, and reserved deterministic UUID prefix `00000000-0000-4000-8f00-...`). Run the fail-closed startup guard before serving requests so partial database copies and unverifiable databases abort startup outside `development`/`test`.
 - Default administrator credentials belong to the development fixture set. A live administrator requires an explicit, secure provisioning flow.
 
 ## Load and failures
