@@ -1,7 +1,7 @@
 # Local development setup
 
 **Scope** · Single operational reference for running, migrating, and testing the local School Manager stack.
-**Last aligned** · 14 December 2026.
+**Last aligned** · 15 December 2026.
 
 ## Prerequisites
 
@@ -14,8 +14,8 @@
 | Component | Default URL | Status |
 | --- | --- | --- |
 | `services/identity` | `http://localhost:3000/api/v1` | Implemented |
-| `apps/web` (User & Institution Admin portal) | `http://localhost:5173` | Planned (Milestone 3) |
-| `apps/admin` (Platform Admin portal) | `http://localhost:5174` | Planned (Milestone 3) |
+| `apps/web` (User & Institution Admin portal) | `http://localhost:5173` | Implemented |
+| `apps/admin` (Platform Admin portal) | `http://localhost:5174` | Implemented |
 | PostgreSQL 18 | `localhost:5432` | Required locally |
 
 ## Local PostgreSQL setup
@@ -40,6 +40,8 @@ pnpm install
 pnpm docs:check
 pnpm db:migrate:identity
 pnpm dev:identity
+pnpm dev:web
+pnpm dev:admin
 ```
 
 Verification suite:
@@ -47,7 +49,7 @@ Verification suite:
 ```powershell
 pnpm typecheck
 pnpm build
-pnpm test:identity
+pnpm test
 pnpm test:identity:integration
 ```
 

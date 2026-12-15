@@ -8,6 +8,8 @@
   "scripts": {
     "docs:check": "node scripts/docs-check.mjs",
     "dev:identity": "pnpm --filter @school-manager/identity dev",
+    "dev:web": "pnpm --filter @school-manager/web dev",
+    "dev:admin": "pnpm --filter @school-manager/admin dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",

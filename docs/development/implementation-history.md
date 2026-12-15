@@ -1,7 +1,19 @@
 # Implementation history
 
 **Scope** · Chronological summary of completed milestones and landed capabilities. Git history remains the authoritative commit log; this file provides a quick reference for developers and AI agents.
-**Last aligned** · 14 December 2026.
+**Last aligned** · 15 December 2026.
+
+## 2026-12-15 · Identity Pilot — Milestone 3 (Shared packages, `apps/admin`, and `apps/web` in IT/EN)
+
+- **Components:** `packages/i18n/`, `packages/api-client/`, `packages/ui/`, `apps/admin/`, `apps/web/`
+- **Decisions applied:** [ADR 0002](../decisions/0002-open-source-distribution.md), [ADR 0003](../decisions/0003-identity-ownership-and-pilot.md), [ADR 0004](../decisions/0004-shared-institution-database-and-admin-portal.md)
+- **Delivered:**
+  - `@school-manager/i18n`: symmetrical Italian (`it`) and English (`en`) translation bundles covering UI copy, role/status labels, and all 22 OpenAPI error codes + `NETWORK_ERROR`, with React `I18nProvider`/`useI18n` and parity unit tests.
+  - `@school-manager/api-client`: typed HTTP client aligned to `contracts/identity/openapi.yaml` (`v0.2.0`), automatic `x-session-portal` header + `credentials: 'include'` for dual-portal localhost coexistence, structured `IdentityApiError` parsing, and unit tests.
+  - `@school-manager/ui`: shared accessible React UI primitives and portal-themed CSS design system (distinct visual themes for `apps/web` and `apps/admin`).
+  - `apps/admin` (`:5174`, `platform_admin` audience): dedicated System Admin sign-in, ITS institution management & Institution Admin appointments/revocations, platform account & `system_admin` management, `institution_admin` request reviews, and filterable audit logs.
+  - `apps/web` (`:5173`, `user_portal` audience): sign-in & open self-registration, zero-permission empty state, institution switcher with proper ITS names/aliases/roles/permissions, public ITS directory & membership request submission/cancellation, and conditional Institution Administration panel (member management & request approvals).
+  - Vitest + Testing Library component tests for both web portals, full workspace `build`/`typecheck`/`test` green.
 
 ## 2026-12-14 · Identity Pilot — Milestone 2 (Governance, onboarding, requests & audit log APIs)
 

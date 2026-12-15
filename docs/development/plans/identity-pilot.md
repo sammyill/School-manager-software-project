@@ -1,6 +1,6 @@
 # Identity pilot implementation plan
 
-**Status** · Approved — Milestones 1 & 2 complete and verified against PostgreSQL 18; ready for Milestone 3 (14 December 2026).
+**Status** · Approved — Milestones 1, 2 & 3 complete and verified; ready for Milestone 4 (15 December 2026).
 
 ## Outcome and scope
 
