@@ -20,3 +20,12 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Android / Gradle / Kotlin Multiplatform
+apps/mobile/.gradle/
+apps/mobile/local.properties
+apps/mobile/.kotlin/
+apps/mobile/.idea/
+apps/mobile/**/build/
+*.iml
+

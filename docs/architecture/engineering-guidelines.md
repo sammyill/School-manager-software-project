@@ -1,7 +1,7 @@
 # Engineering guidelines
 
 **Scope** · Cross-cutting implementation standards for backend services, frontend apps, contracts, and tests.
-**Last aligned** · 14 December 2026.
+**Last aligned** · 16 December 2026.
 
 ## Language and localization
 
@@ -40,6 +40,15 @@
 - Enforce authorization, institution scoping, audience isolation (`user_portal` vs `platform_admin` vs `mobile`), and anti-lockout invariants on the server.
 - Never commit `.env` files, real credentials, or live tokens; provide sanitized `.env.example` templates instead.
 - Verify that every new mandatory dependency complies with [Decision 0002](../decisions/0002-open-source-distribution.md).
+
+## Library selection and abstraction discipline
+
+Follow a **"buy complexity, own simplicity"** rule across web, backend, and mobile:
+
+- **Use battle-tested open-source libraries** (compliant with [Decision 0002](../decisions/0002-open-source-distribution.md)) for security-critical or hard technical plumbing: cryptography and auth protocols (`node:crypto`, WebAuthn, OAuth/DPoP, Android Keystore), HTTP/serialization (`NestJS`, `Ktor`, `kotlinx.serialization`), SQL drivers and migrations (`Drizzle ORM` + `pg`), runtime boundary validation (`zod`), and accessible headless UI primitives (e.g. Radix UI for complex dialogs/comboboxes/date pickers).
+- **Keep domain logic and glue code explicit and owned:** write RBAC catalogs, institution-scoping guards, anti-lockout checks, audit logging, and dependency wiring (such as manual DI on mobile) directly in clear application code rather than hiding rules inside heavy frameworks (no Redux, no CASL/Casbin DSLs, no Hilt/Dagger boilerplate in the pilot).
+- **Web styling direction:** avoid **CSS-in-JS**. Keep the current pure-CSS pilot primitives intact through visual review, then adopt **Tailwind CSS** (plus targeted animations and Radix UI headless primitives where needed), reserving pure CSS/HTML for special cases.
+- **Mobile KMP stack:** Jetpack Compose (Material 3), Ktor Client, `kotlinx.serialization`, `kotlinx.coroutines` + `StateFlow`, manual DI, and Android Keystore encrypted token storage.
 
 ## Testing and verification
 

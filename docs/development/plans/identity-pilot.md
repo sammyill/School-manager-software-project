@@ -1,6 +1,6 @@
 # Identity pilot implementation plan
 
-**Status** · Approved — Milestones 1, 2 & 3 complete and verified; ready for Milestone 4 (15 December 2026).
+**Status** · Approved — Milestones 1–4 complete and verified (local pilot ready for visual review; Milestone 5 live security review pending, 16 December 2026).
 
 ## Outcome and scope
 

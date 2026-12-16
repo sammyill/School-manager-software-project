@@ -1,13 +1,13 @@
 # Local development setup
 
 **Scope** · Single operational reference for running, migrating, and testing the local School Manager stack.
-**Last aligned** · 15 December 2026.
+**Last aligned** · 16 December 2026.
 
 ## Prerequisites
 
 - **Node.js `>= 24`** with **pnpm** (pinned via `packageManager` in root [package.json](../../package.json))
 - **PostgreSQL 18** running locally on `localhost:5432`
-- **JDK 17/21 + Android SDK** (required starting from Milestone 4 for `apps/mobile`)
+- **JDK 17 + Android SDK 35** (required for `apps/mobile`, e.g. Temurin JDK 17 + `apps/mobile/local.properties`)
 
 ## Planned local ports
 
@@ -16,6 +16,7 @@
 | `services/identity` | `http://localhost:3000/api/v1` | Implemented |
 | `apps/web` (User & Institution Admin portal) | `http://localhost:5173` | Implemented |
 | `apps/admin` (Platform Admin portal) | `http://localhost:5174` | Implemented |
+| `apps/mobile` (Android KMP app) | Emulator → `http://10.0.2.2:3000/api/v1` | Implemented |
 | PostgreSQL 18 | `localhost:5432` | Required locally |
 
 ## Local PostgreSQL setup
@@ -53,4 +54,4 @@ pnpm test
 pnpm test:identity:integration
 ```
 
-For fixture account credentials and service-specific details, see [services/identity/README.md](../../services/identity/README.md).
+For fixture account credentials and service-specific details, see [services/identity/README.md](../../services/identity/README.md). For Android KMP build and test commands (`.\gradlew.bat :shared:jvmTest` and `.\gradlew.bat :androidApp:assembleDebug`), see [apps/mobile/README.md](../../apps/mobile/README.md).

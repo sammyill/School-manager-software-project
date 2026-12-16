@@ -1,7 +1,17 @@
 # Implementation history
 
 **Scope** · Chronological summary of completed milestones and landed capabilities. Git history remains the authoritative commit log; this file provides a quick reference for developers and AI agents.
-**Last aligned** · 15 December 2026.
+**Last aligned** · 16 December 2026.
+
+## 2026-12-16 · Identity Pilot — Milestone 4 (Android Kotlin Multiplatform client & library guidelines)
+
+- **Components:** `apps/mobile/` (`shared` KMP + `androidApp` Compose Material 3), `docs/architecture/engineering-guidelines.md`
+- **Decisions applied:** [ADR 0002](../decisions/0002-open-source-distribution.md), [ADR 0003](../decisions/0003-identity-ownership-and-pilot.md), [ADR 0004](../decisions/0004-shared-institution-database-and-admin-portal.md)
+- **Delivered:**
+  - Documented the cross-stack "buy complexity, own simplicity" library philosophy in `docs/architecture/engineering-guidelines.md` (no CSS-in-JS, no Redux, future Tailwind CSS direction after visual review, manual DI and flat structure on KMP).
+  - `apps/mobile/shared` (KMP `androidTarget` + `jvm`, ready for iOS): `@Serializable` DTOs aligned to `contracts/identity/openapi.yaml` (`v0.2.0`), Ktor `IdentityApiClient` using `Bearer` opaque session tokens (`clientType = "mobile"`), symmetrical Italian/English `MobileStrings` covering all 22 OpenAPI error codes + `NETWORK_ERROR`, `IdentityStateHolder` (`StateFlow`), and common KMP unit tests (`MobileStringsTest`, `IdentityApiClientTest`, `IdentityStateHolderTest`).
+  - `apps/mobile/androidApp` (Jetpack Compose Material 3): `AndroidKeystoreTokenStore` encrypting opaque tokens with AES-256-GCM in `AndroidKeyStore`, manual DI (`AppContainer`), debug-only cleartext network security config for `10.0.2.2`/`localhost`, sign-in & open self-registration, institution switcher with proper ITS names/aliases/roles/permissions (plus read-only platform-role notice for `system_admin`), public ITS directory & membership request submission/cancellation, and runtime IT/EN toggle.
+  - Verified with Gradle `:shared:jvmTest` and `:androidApp:assembleDebug`.
 
 ## 2026-12-15 · Identity Pilot — Milestone 3 (Shared packages, `apps/admin`, and `apps/web` in IT/EN)
 
