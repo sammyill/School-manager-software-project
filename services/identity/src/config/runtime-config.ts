@@ -31,11 +31,11 @@ const RawEnvSchema = z.object({
   ENABLE_DEV_FIXTURES: BooleanEnvSchema.optional().default('false'),
   DEV_FIXTURE_PASSWORD: z.string().min(8).optional(),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-  PORT: PositiveIntEnvSchema.optional().default('3000'),
+  PORT: PositiveIntEnvSchema.optional().default('4300'),
   CORS_ALLOWED_ORIGINS: z
     .string()
     .optional()
-    .default('http://localhost:5173,http://localhost:5174'),
+    .default('http://localhost:4301,http://localhost:4302'),
   SESSION_TTL_SECONDS: PositiveIntEnvSchema.optional().default('28800'),
   ADMIN_SESSION_TTL_SECONDS: PositiveIntEnvSchema.optional().default('3600'),
   COOKIE_SECURE: BooleanEnvSchema.optional(),

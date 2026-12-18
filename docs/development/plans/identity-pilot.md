@@ -24,8 +24,8 @@ Manage JavaScript/TypeScript workspaces with **pnpm** on Node 24:
 | `packages/api-client/` | Typed HTTP client, DTOs, and structured API error handling. |
 | `packages/i18n/` | Shared Italian/English translation resources and error-code mapping. |
 | `packages/ui/` | Shared accessible UI primitives (forms, tables, badges, language switcher). |
-| `apps/web/` | React + Vite web app for regular users and Institution Administrators (dev port `5173`). |
-| `apps/admin/` | React + Vite web portal dedicated to System Administrators (dev port `5174`). |
+| `apps/web/` | React + Vite web app for regular users and Institution Administrators (dev port `4301`). |
+| `apps/admin/` | React + Vite web portal dedicated to System Administrators (dev port `4302`). |
 | `apps/mobile/` | Kotlin Multiplatform project starting with Android, consuming the same OpenAPI contract. |
 
 All required runtime dependencies must comply with [Decision 0002](../../decisions/0002-open-source-distribution.md).

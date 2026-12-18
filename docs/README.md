@@ -1,7 +1,7 @@
 # School Manager documentation
 
 **Scope** · Central registry for developers and AI agents covering product specifications, architecture, engineering standards, decisions, and active delivery tracking.
-**Last aligned** · 16 December 2026.
+**Last aligned** · 18 December 2026.
 
 School Manager is a monorepo for a user/institution web client (`apps/web/`), a platform admin web portal (`apps/admin/`), an Android/KMP client (`apps/mobile/`), and independent backend services.
 
@@ -30,8 +30,8 @@ School Manager is a monorepo for a user/institution web client (`apps/web/`), a 
 | [AGENTS.md](../AGENTS.md) | Shared collaboration, planning, alignment, and commit rules for AI agents (`CLAUDE.md` and `GEMINI.md` import it) |
 | [contracts/README.md](../contracts/README.md) | Registry of shared HTTP and async contracts (including [OpenAPI](../contracts/identity/openapi.yaml)) |
 | [services/identity/README.md](../services/identity/README.md) | Identity service setup, environment variables, commands, and development fixture catalog |
-| [apps/web/README.md](../apps/web/README.md) | User & Institution Admin React web portal (`:5173`, `user_portal` audience, IT/EN) |
-| [apps/admin/README.md](../apps/admin/README.md) | Dedicated Platform Administration React web portal (`:5174`, `platform_admin` audience, IT/EN) |
+| [apps/web/README.md](../apps/web/README.md) | User & Institution Admin React web portal (`:4301`, `user_portal` audience, IT/EN) |
+| [apps/admin/README.md](../apps/admin/README.md) | Dedicated Platform Administration React web portal (`:4302`, `platform_admin` audience, IT/EN) |
 | [apps/mobile/README.md](../apps/mobile/README.md) | Kotlin Multiplatform Android app (`shared` + `androidApp`, Ktor + Compose Material 3 + Keystore, IT/EN) |
 
 ## Documentation lifecycle and issue tracking

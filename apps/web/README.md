@@ -16,7 +16,7 @@ React + Vite web client for regular users (students, teachers, self-registered a
 ## Configuration & Commands
 
 Optional environment variable:
-- `VITE_API_BASE_URL` (default: `http://localhost:3000/api/v1`)
+- `VITE_API_BASE_URL` (default: `http://localhost:4300/api/v1`)
 
 Run from the repository root:
 
@@ -26,4 +26,4 @@ pnpm --filter @school-manager/web build
 pnpm --filter @school-manager/web test
 ```
 
-Default development URL: `http://localhost:5173` (can be used simultaneously alongside `apps/admin` on `http://localhost:5174` in the same browser).
+Default development URL: `http://localhost:4301` (can be used simultaneously alongside `apps/admin` on `http://localhost:4302` in the same browser).

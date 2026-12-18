@@ -48,7 +48,7 @@ object MobileStrings {
         "auth.registerSubtitle" to "Register with zero initial permissions, then request membership in active ITS institutions.",
         "auth.registerSubmit" to "Create account",
         "auth.passwordHint" to "Minimum 8 characters",
-        "auth.devHint" to "Local emulator connects to http://10.0.2.2:3000/api/v1 (dev fixture accounts use @dev.schoolmanager.local).",
+        "auth.devHint" to "Local emulator connects to http://10.0.2.2:4300/api/v1 (dev fixture accounts use @dev.schoolmanager.local).",
 
         // Navigation & Overview
         "nav.overview" to "Institutions",
@@ -146,7 +146,7 @@ object MobileStrings {
         "auth.registerSubtitle" to "Registrati senza permessi iniziali e richiedi l’associazione agli istituti ITS attivi.",
         "auth.registerSubmit" to "Registrati",
         "auth.passwordHint" to "Minimo 8 caratteri",
-        "auth.devHint" to "L’emulatore locale si collega a http://10.0.2.2:3000/api/v1 (gli account fixture usano @dev.schoolmanager.local).",
+        "auth.devHint" to "L’emulatore locale si collega a http://10.0.2.2:4300/api/v1 (gli account fixture usano @dev.schoolmanager.local).",
 
         // Navigation & Overview
         "nav.overview" to "Istituti",

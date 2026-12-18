@@ -21,7 +21,7 @@ Kotlin Multiplatform mobile project starting with Android (`androidApp`) and a s
 
 - **JDK 17** (set `JAVA_HOME`, e.g. `C:\Users\samue\.jdks\temurin-17.0.20.1`)
 - **Android SDK 35** (set `ANDROID_HOME` or `apps/mobile/local.properties`, untracked by Git)
-- Default emulator API URL: `http://10.0.2.2:3000/api/v1` (override with `-PAPI_BASE_URL=http://<host>:3000/api/v1`).
+- Default emulator API URL: `http://10.0.2.2:4300/api/v1` (override with `-PAPI_BASE_URL=http://<host>:4300/api/v1`).
 
 Run from `apps/mobile/`:
 

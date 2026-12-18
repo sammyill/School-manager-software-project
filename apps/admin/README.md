@@ -17,7 +17,7 @@ Dedicated React + Vite web portal for **System Administrators** (`system_admin`)
 ## Configuration & Commands
 
 Optional environment variable:
-- `VITE_API_BASE_URL` (default: `http://localhost:3000/api/v1`)
+- `VITE_API_BASE_URL` (default: `http://localhost:4300/api/v1`)
 
 Run from the repository root:
 
@@ -27,4 +27,4 @@ pnpm --filter @school-manager/admin build
 pnpm --filter @school-manager/admin test
 ```
 
-Default development URL: `http://localhost:5174` (can be used simultaneously alongside `apps/web` on `http://localhost:5173` in the same browser).
+Default development URL: `http://localhost:4302` (can be used simultaneously alongside `apps/web` on `http://localhost:4301` in the same browser).

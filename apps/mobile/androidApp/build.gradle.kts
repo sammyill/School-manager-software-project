@@ -17,7 +17,7 @@ android {
 
         // Android emulator maps 10.0.2.2 to host localhost. Override via -PAPI_BASE_URL=... if needed.
         val apiBaseUrl = (project.findProperty("API_BASE_URL") as String?)
-            ?: "http://10.0.2.2:3000/api/v1"
+            ?: "http://10.0.2.2:4300/api/v1"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
